@@ -1,17 +1,10 @@
 // https://vitepress.dev/guide/custom-theme
-import { h } from 'vue'
 import type { Theme } from 'vitepress'
-import DefaultTheme from 'vitepress/theme'
+// Without the bundled Inter: the site sets its own type, see fonts.css.
+import DefaultTheme from 'vitepress/theme-without-fonts'
+import './fonts.css'
 import './style.css'
 
-export default {
-  extends: DefaultTheme,
-  Layout: () => {
-    return h(DefaultTheme.Layout, null, {
-      // https://vitepress.dev/guide/extending-default-theme#layout-slots
-    })
-  },
-  enhanceApp({ app, router, siteData }) {
-    // ...
-  }
-} satisfies Theme
+// The homepage draws itself (landing/Landing.vue, used by index.md with
+// `layout: false`), so guide pages never load its code.
+export default { extends: DefaultTheme } satisfies Theme

@@ -1,0 +1,419 @@
+/*
+ * "The model is looking at this": a ring of colored light around whatever it
+ * sits on, spilling outward and flickering in and out.
+ *
+ * Palette, layout and rhythm follow the `pulse-outside` variant of
+ * border-beam (MIT, https://libraries.dev/beam.html): eight blobs around the
+ * edges, whose four corners brighten and dim on their own out-of-step
+ * cycles while three groups of blobs breathe and drift, and the whole
+ * palette turns once around the hue circle every 14s. The reference drives
+ * those oscillators from requestAnimationFrame; here each one is a CSS
+ * animation on a registered property (alternate + sine easing traces the
+ * same cosine), so nothing runs on the main thread in JavaScript.
+ *
+ * The reference is tuned for a ~350x140 element: --ai-glow-sx/sy scale the
+ * blobs to the element they sit on (set by AiGlow).
+ */
+
+@property --ai-glow-bw1 {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-bh1 {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-bx1 {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ai-glow-by1 {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ai-glow-bw2 {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-bh2 {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-bx2 {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ai-glow-by2 {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ai-glow-bw3 {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-bh3 {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-bx3 {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ai-glow-by3 {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: true;
+}
+
+@property --ai-glow-bgh {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-op-tl {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-op-tr {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-op-bl {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-op-br {
+  syntax: "<number>";
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --ai-glow-hue {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: true;
+}
+
+.ai-glow {
+  --ai-glow-ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --ai-glow-sx: 1;
+  --ai-glow-sy: 1;
+  --ai-glow-stroke: 1.5px;
+  --ai-glow-filter: hue-rotate(var(--ai-glow-hue)) brightness(1.9) saturate(1.2);
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 500ms ease;
+  animation:
+    ai-glow-bw1 2.88s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bh1 4.032s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bx1 1.84s var(--ai-glow-ease) infinite alternate,
+    ai-glow-by1 1.84s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bw2 3.52s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bh2 2.592s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bx2 2.162s var(--ai-glow-ease) infinite alternate,
+    ai-glow-by2 2.162s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bw3 3.136s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bh3 4.48s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bx3 1.667s var(--ai-glow-ease) infinite alternate,
+    ai-glow-by3 1.667s var(--ai-glow-ease) infinite alternate,
+    ai-glow-bgh 1.2s var(--ai-glow-ease) infinite alternate,
+    ai-glow-op-tl 1.15s var(--ai-glow-ease) infinite alternate,
+    ai-glow-op-tr 1.518s var(--ai-glow-ease) infinite alternate -2.392s,
+    ai-glow-op-bl 0.966s var(--ai-glow-ease) infinite alternate -0.667s,
+    ai-glow-op-br 1.817s var(--ai-glow-ease) infinite alternate -1.725s,
+    ai-glow-hue 14s linear infinite,
+    ai-glow-fade-in 600ms ease;
+}
+
+.ai-glow--fading {
+  opacity: 0;
+}
+
+/*
+ * Outside: every layer sits behind the element it rings (the caller stacks
+ * that element above), so only the light past its edge shows.
+ */
+.ai-glow--outside {
+  z-index: 0;
+}
+
+/* Inside: for surfaces whose ancestors clip overflow; the glow hugs the inner edge. */
+.ai-glow--inside {
+  overflow: hidden;
+  border-radius: var(--ai-glow-radius, 0);
+}
+
+.ai-glow__stroke,
+.ai-glow__core,
+.ai-glow__bloom {
+  position: absolute;
+}
+
+.ai-glow__stroke,
+.ai-glow__core {
+  background:
+    radial-gradient(
+      ellipse calc(80px * var(--ai-glow-bw1) * var(--ai-glow-sx))
+        calc(19px * var(--ai-glow-bh1) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(27% + var(--ai-glow-bx1)) calc(0% + var(--ai-glow-by1)),
+      rgba(255, 50, 100, var(--ai-glow-op-tl)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(74px * var(--ai-glow-bw2) * var(--ai-glow-sx))
+        calc(11px * var(--ai-glow-bh2) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(73% + var(--ai-glow-bx2)) calc(-1% + var(--ai-glow-by2)),
+      rgba(255, 120, 40, var(--ai-glow-op-tr)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(15px * var(--ai-glow-bw3) * var(--ai-glow-sx))
+        calc(44px * var(--ai-glow-bh3) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(100% + var(--ai-glow-bx3)) calc(33% + var(--ai-glow-by3)),
+      rgba(240, 50, 180, var(--ai-glow-op-tr)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(19px * var(--ai-glow-bw1) * var(--ai-glow-sx))
+        calc(38px * var(--ai-glow-bh1) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(101% + var(--ai-glow-bx1)) calc(72% + var(--ai-glow-by1)),
+      rgba(180, 40, 240, var(--ai-glow-op-br)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(84px * var(--ai-glow-bw2) * var(--ai-glow-sx))
+        calc(13px * var(--ai-glow-bh2) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(67% + var(--ai-glow-bx2)) calc(100% + var(--ai-glow-by2)),
+      rgba(100, 70, 255, var(--ai-glow-op-br)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(60px * var(--ai-glow-bw3) * var(--ai-glow-sx))
+        calc(21px * var(--ai-glow-bh3) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(24% + var(--ai-glow-bx3)) calc(101% + var(--ai-glow-by3)),
+      rgba(40, 140, 255, var(--ai-glow-op-bl)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(17px * var(--ai-glow-bw1) * var(--ai-glow-sx))
+        calc(40px * var(--ai-glow-bh1) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(0% + var(--ai-glow-bx1)) calc(60% + var(--ai-glow-by1)),
+      rgba(50, 200, 80, var(--ai-glow-op-bl)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(13px * var(--ai-glow-bw2) * var(--ai-glow-sx))
+        calc(32px * var(--ai-glow-bh2) * var(--ai-glow-bgh) * var(--ai-glow-sy))
+        at calc(-1% + var(--ai-glow-bx2)) calc(28% + var(--ai-glow-by2)),
+      rgba(30, 185, 170, var(--ai-glow-op-tl)),
+      transparent
+    );
+}
+
+/* The colored hairline along the edge. */
+.ai-glow__stroke {
+  inset: calc(var(--ai-glow-stroke) * -1);
+  padding: var(--ai-glow-stroke);
+  border-radius: calc(var(--ai-glow-radius, 0px) + var(--ai-glow-stroke));
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.94;
+  filter: var(--ai-glow-filter);
+}
+
+/* A tight, bright rim just past the edge. */
+.ai-glow__core {
+  inset: -10px;
+  border-radius: calc(var(--ai-glow-radius, 0px) + 10px);
+  opacity: 0.45;
+  filter: blur(3px) var(--ai-glow-filter);
+}
+
+/* The wide, soft light radiating outward. */
+.ai-glow__bloom {
+  inset: -26px;
+  border-radius: calc(var(--ai-glow-radius, 0px) + 26px);
+  background:
+    radial-gradient(
+      ellipse calc(110px * var(--ai-glow-sx)) calc(30px * var(--ai-glow-sy)) at 27% 3%,
+      rgba(255, 50, 100, calc(0.77 * var(--ai-glow-op-tl))),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(100px * var(--ai-glow-sx)) calc(20px * var(--ai-glow-sy)) at 73% 1%,
+      rgba(255, 120, 40, calc(0.77 * var(--ai-glow-op-tr))),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(26px * var(--ai-glow-sx)) calc(62px * var(--ai-glow-sy)) at 100% 33%,
+      rgba(240, 50, 180, calc(0.77 * var(--ai-glow-op-tr))),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(30px * var(--ai-glow-sx)) calc(56px * var(--ai-glow-sy)) at 101% 72%,
+      rgba(180, 40, 240, calc(0.77 * var(--ai-glow-op-br))),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(120px * var(--ai-glow-sx)) calc(22px * var(--ai-glow-sy)) at 67% 99%,
+      rgba(100, 70, 255, calc(0.77 * var(--ai-glow-op-br))),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(88px * var(--ai-glow-sx)) calc(32px * var(--ai-glow-sy)) at 24% 99%,
+      rgba(40, 140, 255, calc(0.77 * var(--ai-glow-op-bl))),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(28px * var(--ai-glow-sx)) calc(58px * var(--ai-glow-sy)) at 0% 60%,
+      rgba(50, 200, 80, calc(0.77 * var(--ai-glow-op-bl))),
+      transparent
+    );
+  opacity: 0.6;
+  filter: blur(22px) var(--ai-glow-filter);
+}
+
+.ai-glow--inside .ai-glow__stroke {
+  inset: 0;
+  border-radius: var(--ai-glow-radius, 0);
+}
+
+.ai-glow--inside .ai-glow__core {
+  inset: 0;
+  border-radius: var(--ai-glow-radius, 0);
+  opacity: 0.6;
+  filter: blur(8px) var(--ai-glow-filter);
+}
+
+@keyframes ai-glow-bw1 {
+  from { --ai-glow-bw1: 0.72; }
+  to { --ai-glow-bw1: 1.308; }
+}
+
+@keyframes ai-glow-bh1 {
+  from { --ai-glow-bh1: 1.252; }
+  to { --ai-glow-bh1: 0.762; }
+}
+
+@keyframes ai-glow-bx1 {
+  from { --ai-glow-bx1: -14px; }
+  to { --ai-glow-bx1: 12.6px; }
+}
+
+@keyframes ai-glow-by1 {
+  from { --ai-glow-by1: 7.7px; }
+  to { --ai-glow-by1: -9.8px; }
+}
+
+@keyframes ai-glow-bw2 {
+  from { --ai-glow-bw2: 1.28; }
+  to { --ai-glow-bw2: 0.762; }
+}
+
+@keyframes ai-glow-bh2 {
+  from { --ai-glow-bh2: 0.776; }
+  to { --ai-glow-bh2: 1.294; }
+}
+
+@keyframes ai-glow-bx2 {
+  from { --ai-glow-bx2: 11.2px; }
+  to { --ai-glow-bx2: -12.6px; }
+}
+
+@keyframes ai-glow-by2 {
+  from { --ai-glow-by2: -14px; }
+  to { --ai-glow-by2: 9.1px; }
+}
+
+@keyframes ai-glow-bw3 {
+  from { --ai-glow-bw3: 0.832; }
+  to { --ai-glow-bw3: 1.322; }
+}
+
+@keyframes ai-glow-bh3 {
+  from { --ai-glow-bh3: 1.21; }
+  to { --ai-glow-bh3: 0.72; }
+}
+
+@keyframes ai-glow-bx3 {
+  from { --ai-glow-bx3: -8.4px; }
+  to { --ai-glow-bx3: 14px; }
+}
+
+@keyframes ai-glow-by3 {
+  from { --ai-glow-by3: -11.9px; }
+  to { --ai-glow-by3: 6.3px; }
+}
+
+@keyframes ai-glow-bgh {
+  from { --ai-glow-bgh: 0.84; }
+  to { --ai-glow-bgh: 1.16; }
+}
+
+@keyframes ai-glow-op-tl {
+  from { --ai-glow-op-tl: 0.54; }
+  to { --ai-glow-op-tl: 1; }
+}
+
+@keyframes ai-glow-op-tr {
+  from { --ai-glow-op-tr: 0.54; }
+  to { --ai-glow-op-tr: 1; }
+}
+
+@keyframes ai-glow-op-bl {
+  from { --ai-glow-op-bl: 0.54; }
+  to { --ai-glow-op-bl: 1; }
+}
+
+@keyframes ai-glow-op-br {
+  from { --ai-glow-op-br: 0.54; }
+  to { --ai-glow-op-br: 1; }
+}
+
+@keyframes ai-glow-hue {
+  to { --ai-glow-hue: 360deg; }
+}
+
+@keyframes ai-glow-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-glow {
+    animation: none;
+  }
+}

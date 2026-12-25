@@ -1,0 +1,55 @@
+/*
+ * Subset, self-hosted fonts. Instrument Sans and the mono are used on every
+ * page; the rest belong to the homepage's props (a textbook, a menu, a poster)
+ * and are only fetched there. Licences: landing/fonts/LICENSE.txt.
+ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./landing/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Mono";
+  src: url("./landing/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Textbook";
+  src: url("./landing/fonts/stix.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Textbook";
+  src: url("./landing/fonts/stix-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Menu";
+  src: url("./landing/fonts/bodoni-menu.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Menu";
+  src: url("./landing/fonts/bodoni-menu-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Poster";
+  src: url("./landing/fonts/mincho-poster.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Snippai Poster Text";
+  src: url("./landing/fonts/gothic-poster.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
