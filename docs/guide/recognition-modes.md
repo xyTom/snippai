@@ -31,7 +31,7 @@ Up to four apps are shown above a result. Click **All apps** next to them to:
 
 ## Without a model
 
-These apps can work on your computer. They need no model and upload nothing:
+These apps can work on your computer. They need no model and upload nothing, and are marked **No model needed** on the **Apps** page:
 
 - **Text** — works on your computer when no model is connected. To always use it this way, open **Text** on the **Apps** page and set **Recognize text with** to **On this computer (no AI)**. It reads Chinese, English, Japanese and most languages written in the Latin alphabet, such as Spanish, French and German. For Korean, Russian, Arabic and others, use an AI model.
 - **QR Code** — click its button in the capture toolbar.

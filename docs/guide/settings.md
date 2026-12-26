@@ -1,6 +1,6 @@
 # Settings
 
-Click **Settings** in the sidebar of the main window. Its parts are **General**, **Appearance**, **Frame**, **Shortcuts**, **Models**, and **About**, and on macOS also **Permissions**. Changes take effect immediately and don't need to be saved.
+Click **Settings** in the sidebar of the main window. Its parts are **General**, **Appearance**, **Frame**, **Shortcuts**, **Models**, **Advanced**, and **About**, and on macOS also **Permissions**. Changes take effect immediately and don't need to be saved.
 
 [Apps](/guide/recognition-modes) are managed on a separate page. Click **Apps** in the sidebar to open it.
 
@@ -16,7 +16,6 @@ Click **Settings** in the sidebar of the main window. Its parts are **General**,
 | **Show the result beside the capture** | Shows the result on the screen, next to the capture. When turned off, results open in the main window | On |
 | **Close when clicking outside** | Closes the capture and its result when you click anywhere else. Pinned captures are not affected | On |
 | **Copy automatically** | The content copied to the clipboard automatically: off, the capture, or the result | The capture |
-| **Simultaneous recognitions** | The maximum number of captures recognized at the same time (1–5) | 2 |
 | **Keep records** | Keeps captures, texts and results in your [records](/guide/capture#records) on this device | Off |
 | **Delete all records** | Deletes every capture, text and result on this device | |
 | **Hide private info before sending** | [Covers private information](/guide/capture#hide-private-information) before a capture is sent to AI or to an app that uses the network. Works on your computer; something can be missed | Off |
@@ -24,7 +23,6 @@ Click **Settings** in the sidebar of the main window. Its parts are **General**,
 | **AI answer language** | The language of answers, explanations and translations unless you choose another; see [Answer language](/guide/recognition-modes#answer-language) | Same as the interface language |
 | **Open at login** | Starts Snippai in the background when you log in, so shortcuts are always available | Chosen at the end of the first-run guide |
 | **Hide Snippai from screen recordings** | Excludes Snippai's windows from recordings and screenshots made by other apps | Off |
-| **Allow other agents to capture the screen** | Turns on the [MCP server](/guide/capture#share-a-region-with-an-mcp-client) for AI agents on this computer. The clients you add can capture the whole screen without asking you | Off |
 
 ## Appearance
 
@@ -83,6 +81,13 @@ Only on macOS. Shows whether Snippai may use each of the two permissions, and le
 ## Content privacy
 
 Your capture or source text is sent to the AI provider you choose to produce a result, and to write a caption when **AI caption** is on in [Frame](#frame). With **Hide private info before sending** on, private information in a capture is covered first. [Apps that work on your computer](/guide/recognition-modes#without-a-model) and [screen recordings](/guide/capture#screen-recording) send nothing. Usage statistics do not include captures, source text or results. These areas are also masked in error-reporting session replay.
+
+## Advanced
+
+| Setting | What it does | Default |
+|---------|--------------|---------|
+| **Simultaneous recognitions** | The maximum number of captures recognized at the same time (1–5) | 2 |
+| **Allow other agents to capture the screen** | Turns on the [MCP server](/guide/capture#share-a-region-with-an-mcp-client) for AI agents on this computer. The clients you add can capture the whole screen without asking you | Off |
 
 ## About
 

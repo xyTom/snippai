@@ -71,7 +71,7 @@ onBeforeUnmount(stop)
 
 <style scoped>
 .one {
-  padding-block: clamp(110px, 13vw, 190px);
+  padding-block: clamp(64px, 7vw, 104px) clamp(110px, 12vw, 180px);
 }
 .grid {
   display: grid;
@@ -82,6 +82,9 @@ onBeforeUnmount(stop)
 .copy {
   display: grid;
   gap: 28px;
+}
+.copy .sn-h2:not(:lang(zh)) {
+  font-size: clamp(36px, 3.8vw, 56px);
 }
 .stage {
   position: relative;
@@ -100,7 +103,7 @@ onBeforeUnmount(stop)
   position: absolute;
   right: 0;
   top: 34%;
-  width: 392px;
+  width: clamp(392px, 67%, 468px);
 }
 @media (max-width: 1023px) {
   .grid {

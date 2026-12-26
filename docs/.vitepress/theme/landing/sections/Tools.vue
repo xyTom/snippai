@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .tools {
-  padding-block: clamp(96px, 11vw, 168px) clamp(80px, 9vw, 130px);
+  padding-block: clamp(84px, 9vw, 140px) clamp(64px, 7vw, 104px);
 }
 .stage {
   position: relative;
@@ -621,6 +621,7 @@ onBeforeUnmount(() => {
   font-size: 15px;
   line-height: 22px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 180ms;
 }
 .hint.on {

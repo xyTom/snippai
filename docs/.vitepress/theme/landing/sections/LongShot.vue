@@ -134,7 +134,7 @@ onBeforeUnmount(() => {
           <button v-if="!done" type="button" class="auto sn-sq" @click="toggle">
             <Icon :name="auto ? 'pause' : 'play'" />{{ auto ? t.long.pause : paused ? t.long.resume : t.long.auto }}
           </button>
-          <a class="ok sn-sq" href="#place" :class="{ early: !done }">{{ t.long.image }}<span aria-hidden="true">↵</span></a>
+          <a class="ok sn-sq" href="#record" :class="{ early: !done }">{{ t.long.image }}<span aria-hidden="true">↵</span></a>
         </div>
       </div>
     </div>
@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .long {
   position: relative;
-  height: clamp(4200px, 540vh, 5600px);
+  height: clamp(3600px, 430vh, 4600px);
 }
 .head {
   position: relative;
@@ -313,6 +313,12 @@ onBeforeUnmount(() => {
   }
   .head .sn-lede {
     max-width: calc(100% - 72px);
+  }
+}
+/* Clear of the stitched strip. */
+@media (max-width: 639px) {
+  .head .sn-h2:not(:lang(zh)) {
+    font-size: clamp(32px, 9.4vw, 50px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

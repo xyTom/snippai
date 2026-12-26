@@ -116,7 +116,7 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <style scoped>
 .record {
-  padding-block: clamp(110px, 13vw, 190px);
+  padding-block: clamp(100px, 11vw, 168px) clamp(56px, 6vw, 88px);
 }
 .grid {
   display: grid;

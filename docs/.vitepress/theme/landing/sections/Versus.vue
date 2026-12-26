@@ -40,12 +40,12 @@ defineProps<{ t: Content }>()
 
 <style scoped>
 .versus {
-  padding-block: clamp(72px, 8vw, 120px) clamp(96px, 11vw, 168px);
+  padding-block: clamp(84px, 9vw, 140px) clamp(72px, 7vw, 108px);
 }
 .table {
   --cols: minmax(150px, 0.62fr) minmax(0, 0.9fr) minmax(0, 1.25fr);
   position: relative;
-  margin-top: clamp(56px, 6vw, 88px);
+  margin-top: clamp(40px, 4.4vw, 64px);
   font-size: clamp(16px, 1.3vw, 18px);
   line-height: 1.5;
 }

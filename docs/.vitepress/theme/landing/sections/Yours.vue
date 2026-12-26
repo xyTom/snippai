@@ -29,16 +29,16 @@ defineProps<{ t: Content }>()
 <style scoped>
 .yours {
   --ground: #fff;
-  padding-block: clamp(96px, 11vw, 168px);
+  padding-block: clamp(84px, 8vw, 124px);
 }
 dl {
-  margin: clamp(56px, 7vw, 100px) 0 0;
+  margin: clamp(36px, 4vw, 60px) 0 0;
 }
 dl div {
   display: grid;
   grid-template-columns: minmax(130px, 0.52fr) 1fr;
   gap: 8px 48px;
-  padding: clamp(22px, 2.4vw, 34px) 0;
+  padding: clamp(18px, 1.7vw, 25px) 0;
   border-top: 1px solid var(--line);
 }
 dl div:last-child {

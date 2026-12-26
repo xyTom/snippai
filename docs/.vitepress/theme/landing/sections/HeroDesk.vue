@@ -15,28 +15,27 @@ import TextbookPage from '../materials/TextbookPage.vue'
 import Say from '../parts/Say.vue'
 
 /**
- * The hero is a screen in capture mode. As in the opening of the app, things
- * float in the dark a little out of focus, and what is captured straightens
- * and comes into focus. A ghost pointer snips one after another until the
- * visitor takes over; from then on it is theirs.
+ * The hero is a screen in capture mode, with a row of things worth capturing.
+ * A ghost pointer snips one after another until the visitor takes over; from
+ * then on it is theirs.
  */
 const props = defineProps<{ t: Content }>()
 
-/** Where each lies on the desk, on a wide window and on a narrow one, and how it is tilted. */
+/** Where each lies on the desk, and the light it gives off. */
 const objects = [
-  { id: 'menu', is: FrenchMenu, x: 0, y: -262, nx: 0, ny: 40, tilt: -4, glow: '20 184 134' },
-  { id: 'error', is: ErrorDialog, x: 34, y: 296, nx: 820, ny: 372, tilt: 3, glow: '229 72 77' },
-  { id: 'formula', is: TextbookPage, x: 398, y: 40, nx: 370, ny: 0, tilt: 1.6, glow: '255 176 46' },
-  { id: 'code', is: PausedVideo, x: 828, y: 64, nx: 800, ny: 40, tilt: -1.8, glow: '46 139 255' },
-  { id: 'table', is: PlanetTable, x: 1352, y: -240, nx: 1330, ny: 0, tilt: 4, glow: '108 92 255' },
-  { id: 'geometry', is: GeometryProblem, x: 1342, y: 66, nx: 1330, ny: 312, tilt: -2.6, glow: '217 70 232' }
+  { id: 'menu', is: FrenchMenu, x: 0, y: 46, glow: '20 184 134' },
+  { id: 'formula', is: TextbookPage, x: 334, y: 0, glow: '255 176 46' },
+  { id: 'code', is: PausedVideo, x: 748, y: 46, glow: '46 139 255' },
+  { id: 'error', is: ErrorDialog, x: 748, y: 372, glow: '229 72 77' },
+  { id: 'table', is: PlanetTable, x: 1262, y: 0, glow: '108 92 255' },
+  { id: 'geometry', is: GeometryProblem, x: 1262, y: 312, glow: '217 70 232' }
 ] as const
 const ORDER: SnipId[] = ['formula', 'menu', 'code', 'geometry', 'table', 'error']
 const MARGIN = 6
 /** The result card's width, and its distance from the box. */
 const CARD = 392
 const GAP = 16
-const DESK = 1740
+const DESK = 1662
 
 const hero = ref<HTMLElement | null>(null)
 const desk = ref<HTMLElement | null>(null)
@@ -53,9 +52,7 @@ const place = reactive({ x: 0, y: 0, ready: false })
 const current = ref<SnipId | null>(null)
 const mode = ref(0)
 const pan = ref(0)
-/** The visitor's pointer is here: everything comes into focus, to aim at. */
-const near = ref(false)
-/** Desk scale. The stylesheet's 0.82 stands in until the window is measured. */
+/** Desk scale. The stylesheet's 0.86 stands in until the window is measured. */
 const scale = ref<number | null>(null)
 
 const results = computed(() => (current.value ? props.t.snips[current.value] : null))
@@ -73,7 +70,7 @@ function targetEl(id: SnipId) {
   return id === 'headline' ? heading.value : desk.value?.querySelector<HTMLElement>(`[data-snip="${id}"]`)
 }
 
-/** Where `id` is once it has straightened: laid out, without its tilt. */
+/** Where `id` is laid out, even while it is still arriving. */
 function targetRect(id: SnipId) {
   const el = targetEl(id)
   const origin = hero.value?.getBoundingClientRect()
@@ -104,7 +101,7 @@ function targetRect(id: SnipId) {
 }
 
 /** Slides the desk so that `id`, and its card beside it, fit a narrow window. */
-async function bringIntoView(id: SnipId, alive: () => boolean) {
+async function bringIntoView(id: SnipId, now = false) {
   const el = targetEl(id)?.closest<HTMLElement>('.object')
   if (!el || !hero.value || id === 'headline') return
   const width = hero.value.clientWidth
@@ -115,8 +112,8 @@ async function bringIntoView(id: SnipId, alive: () => boolean) {
   const next = Math.round(pan.value + (width - beside) / 2 - (rect.x + rect.w / 2))
   if (Math.abs(next - pan.value) < 2) return
   pan.value = next
-  await wait(reducedMotion() ? 0 : 720)
-  if (!alive()) return
+  if (now) await nextTick()
+  else await wait(reducedMotion() ? 0 : 720)
 }
 
 /** Puts the card beside the box, like the app does: right, left, below, above. */
@@ -193,7 +190,7 @@ async function autoplay() {
   if (reducedMotion()) {
     const rect = targetRect('formula')
     if (!rect) return
-    await bringIntoView('formula', alive)
+    await bringIntoView('formula')
     Object.assign(box, targetRect('formula'))
     current.value = 'formula'
     phase.value = 'done'
@@ -204,7 +201,7 @@ async function autoplay() {
     while (alive() && (!inView.value || document.hidden)) await wait(300)
     if (!alive()) return
     const id = ORDER[n]
-    await bringIntoView(id, alive)
+    await bringIntoView(id)
     const rect = targetRect(id)
     if (!alive() || !rect) return
     const from = ghost.on ? { x: ghost.x, y: ghost.y } : { x: rect.x - 90, y: rect.y - 120 }
@@ -320,7 +317,7 @@ async function snap(id: SnipId) {
   const me = run
   const alive = () => me === run
   clear()
-  await bringIntoView(id, alive)
+  await bringIntoView(id)
   const rect = targetRect(id)
   if (!rect || !alive()) return
   phase.value = 'dragging'
@@ -362,9 +359,22 @@ function measure() {
 async function onResize() {
   // Phones resize the window whenever their toolbar slides away.
   if (window.innerWidth === width) return
+  const id = current.value
   measure()
+  if (!id) {
+    pan.value = 0
+    // The ghost was on its way to where something used to be.
+    if (!start && phase.value === 'dragging') autoplay()
+    return
+  }
+  // Measured at rest: the desk slides to its new place without a transition.
+  const surface = desk.value!
+  surface.style.transition = 'none'
   await nextTick()
+  await bringIntoView(id, true)
   resized()
+  void surface.offsetWidth
+  surface.style.transition = ''
 }
 
 onMounted(() => {
@@ -385,11 +395,8 @@ onBeforeUnmount(() => {
   <section
     ref="hero"
     class="hero t-dark"
-    :class="{ near }"
     :data-phase="phase"
     :style="scale ? { '--s': scale } : undefined"
-    @pointerenter="near = $event.pointerType === 'mouse'"
-    @pointerleave="near = false"
     @pointerdown="down"
     @pointermove="move"
     @pointerup="up"
@@ -403,17 +410,8 @@ onBeforeUnmount(() => {
         role="button"
         tabindex="0"
         :data-id="object.id"
-        :data-live="object.id === current || undefined"
         :aria-label="t.objects[object.id]"
-        :style="{
-          '--x': `${object.x}px`,
-          '--y': `${object.y}px`,
-          '--nx': `${object.nx}px`,
-          '--ny': `${object.ny}px`,
-          '--tilt': `${object.tilt}deg`,
-          '--glow': object.glow,
-          '--n': n
-        }"
+        :style="{ left: `${object.x}px`, top: `${object.y}px`, '--glow': object.glow, '--n': n }"
         @keydown.enter.prevent="snap(object.id)"
         @keydown.space.prevent="snap(object.id)"
       >
@@ -428,10 +426,12 @@ onBeforeUnmount(() => {
 
     <div ref="head" class="sn-wrap head">
       <h1 ref="heading" class="sn-h1"><Say :text="t.hero.title" /></h1>
-      <p class="sn-lede"><Say :text="t.hero.lede" /></p>
-      <div class="cta">
-        <DownloadButton :t="t" />
-        <a class="sn-link" href="#versus">{{ t.hero.versus }}</a>
+      <div class="side">
+        <p class="sn-lede"><Say :text="t.hero.lede" /></p>
+        <div class="cta">
+          <DownloadButton :t="t" />
+          <a class="sn-link" href="#versus">{{ t.hero.versus }}</a>
+        </div>
       </div>
       <p class="ask">
         <Icon name="crop" />
@@ -469,57 +469,58 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero {
-  --s: 0.82;
-  --top: clamp(470px, 57svh, 560px);
+  --s: 0.86;
+  --top: clamp(400px, 48svh, 540px);
   position: relative;
   overflow: hidden;
-  height: max(min(100svh, 1100px), calc(var(--top) + 480px * var(--s)));
+  height: max(min(100svh, 1100px), calc(var(--top) + 560px * var(--s)));
   cursor: crosshair;
   user-select: none;
   -webkit-user-select: none;
 }
 .head {
   position: absolute;
-  inset: clamp(96px, 13.5svh, 146px) 0 auto;
+  inset: clamp(96px, 13.5svh, 156px) 0 auto;
   z-index: 2;
   display: grid;
-  justify-items: center;
-  width: fit-content;
-  text-align: center;
+  grid-template-columns: 1fr clamp(290px, 29vw, 372px);
+  grid-template-rows: 1fr auto;
+  column-gap: 48px;
   pointer-events: none;
 }
 .head a {
   pointer-events: auto;
 }
 .head h1 {
-  font-size: clamp(42px, 5.7vw, 88px);
+  align-self: end;
+  justify-self: start;
+  font-size: clamp(42px, 5.1vw, 82px);
 }
 .sn:lang(zh) .head h1 {
-  font-size: clamp(46px, 6.6vw, 104px);
+  font-size: clamp(44px, 6vw, 90px);
 }
-.head .sn-lede {
-  max-width: 41em;
-  margin-top: 20px;
+.side {
+  grid-area: 1 / 2 / span 2;
+  align-self: end;
 }
 .cta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 14px 26px;
-  margin-top: 28px;
+  gap: 14px 22px;
+  margin-top: 22px;
 }
 .ask {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 22px 0 0;
-  color: var(--ink3);
-  font-size: 15px;
+  margin: clamp(18px, 3.4svh, 34px) 0 0;
+  font-size: 16px;
+  font-weight: 500;
 }
 .ask svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   color: var(--signal);
 }
 .touch {
@@ -537,17 +538,15 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 50%;
   top: var(--top);
-  width: 1740px;
+  width: 1662px;
   height: 700px;
-  margin-left: -870px;
+  margin-left: -831px;
   transform: translateX(var(--pan)) scale(var(--s));
   transform-origin: 50% 0;
   transition: transform 700ms cubic-bezier(0.6, 0, 0.2, 1);
 }
 .object {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
   cursor: inherit;
   animation: arrive 900ms var(--ease-out) calc(var(--n) * 70ms + 120ms) both;
 }
@@ -557,22 +556,7 @@ onBeforeUnmount(() => {
 }
 .thing {
   position: relative;
-  transform: rotate(var(--tilt));
-  filter: blur(1.2px) brightness(0.86);
-  box-shadow: 0 34px 90px -10px rgb(var(--glow) / 0.26);
-  transition:
-    transform 520ms cubic-bezier(0.3, 1.5, 0.5, 1),
-    filter 420ms ease;
-}
-.near .thing {
-  filter: none;
-}
-.object[data-live] {
-  z-index: 1;
-}
-.object[data-live] .thing {
-  transform: none;
-  filter: none;
+  box-shadow: 0 34px 90px -10px rgb(var(--glow) / 0.34);
 }
 /* The window under the pointer, which one click would take. */
 @media (hover: hover) {
@@ -607,7 +591,7 @@ onBeforeUnmount(() => {
   left: 0;
   top: 0;
   border-radius: 6px;
-  box-shadow: 0 0 0 3000px rgba(3, 18, 42, 0.5);
+  box-shadow: 0 0 0 3000px rgba(3, 18, 42, 0.46);
 }
 .screen:not(.open) .hole {
   width: 0 !important;
@@ -645,25 +629,29 @@ onBeforeUnmount(() => {
     height: auto;
     min-height: 0;
     max-height: none;
-    padding-bottom: 690px;
+    padding-bottom: 640px;
   }
   .head {
     position: relative;
     inset: auto;
-    padding-top: 124px;
+    grid-template: auto / 1fr;
+    row-gap: 22px;
+    padding-top: 118px;
+  }
+  .side {
+    grid-area: auto;
+  }
+  .ask {
+    margin-top: 4px;
   }
   .desk {
     top: auto;
-    bottom: -90px;
-  }
-  .object {
-    left: var(--nx);
-    top: var(--ny);
+    bottom: -120px;
   }
 }
 @media (max-width: 639px) {
   .hero {
-    padding-bottom: 640px;
+    padding-bottom: 610px;
   }
   /* The longer line of the English headline fits a phone on one line. */
   .head h1:not(:lang(zh)) {
@@ -674,15 +662,11 @@ onBeforeUnmount(() => {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .desk,
-  .thing {
+  .desk {
     transition: none;
   }
   .object {
     animation: none;
-  }
-  .thing {
-    filter: none;
   }
 }
 </style>

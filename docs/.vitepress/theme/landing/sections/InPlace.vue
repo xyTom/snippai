@@ -35,7 +35,7 @@ let waiting = true
 const held = ref(false)
 onBeforeUnmount(() => run++)
 
-async function play(next: number) {
+async function play(next: number, pause = 700) {
   held.value = false
   const me = ++run
   const alive = () => me === run
@@ -43,7 +43,7 @@ async function play(next: number) {
   index.value = next
   phase.value = 'source'
   swept.value = 0
-  await wait(reducedMotion() ? 0 : 700)
+  await wait(reducedMotion() ? 0 : pause)
   if (!alive()) return
   phase.value = 'selected'
   if (reducedMotion()) swept.value = 1
@@ -94,8 +94,24 @@ onMounted(() => {
         <p class="sn-lede"><Say :text="t.place.lede" /></p>
       </div>
 
+      <div class="controls">
+        <div class="tabs" role="group">
+          <button
+            v-for="(item, n) in t.place.cases"
+            :key="item.app"
+            type="button"
+            class="sn-sq"
+            :aria-pressed="n === index"
+            @click="play(n, 260)"
+          >
+            <AppIcon :app="item.app" :size="22" />{{ t.apps[item.app].name }}
+          </button>
+        </div>
+        <Keys big letter="Space" :pressed="pressed" />
+      </div>
+
       <div ref="stage" class="stage">
-        <p class="para" :class="{ quiet: phase !== 'replaced' }" :lang="phase === 'replaced' ? undefined : current.sourceLang">
+        <p :key="index" class="para" :class="{ quiet: phase !== 'replaced' }" :lang="phase === 'replaced' ? undefined : current.sourceLang">
           <mark>{{ text.slice(0, cut) }}</mark>{{ text.slice(cut) }}
         </p>
 
@@ -112,22 +128,6 @@ onMounted(() => {
           />
         </div>
       </div>
-
-      <div class="controls">
-        <div class="tabs" role="group">
-          <button
-            v-for="(item, n) in t.place.cases"
-            :key="item.app"
-            type="button"
-            class="sn-sq"
-            :aria-pressed="n === index"
-            @click="play(n)"
-          >
-            <AppIcon :app="item.app" :size="22" />{{ t.apps[item.app].name }}
-          </button>
-        </div>
-        <Keys big letter="Space" :pressed="pressed" />
-      </div>
     </div>
   </section>
 </template>
@@ -135,13 +135,12 @@ onMounted(() => {
 <style scoped>
 .place {
   --ground: #fff;
-  padding-block: clamp(96px, 11vw, 168px);
+  padding-block: clamp(84px, 9vw, 140px) clamp(40px, 5vw, 72px);
 }
 .stage {
   position: relative;
-  min-height: clamp(440px, 35vw, 540px);
-  padding-bottom: 48px;
-  margin-top: clamp(56px, 7vw, 104px);
+  min-height: clamp(420px, 33vw, 510px);
+  margin-top: clamp(32px, 3.4vw, 48px);
 }
 .para {
   max-width: 24em;
@@ -163,9 +162,10 @@ onMounted(() => {
   letter-spacing: 0;
   line-height: 1.5;
 }
+/* Never a comma at the start of a line, as breaking anywhere would allow. */
 .sn:lang(zh) .para:not(:lang(en)) {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+  max-width: 25.4em;
+  line-break: strict;
 }
 mark {
   background: #bcd8f7;
@@ -185,8 +185,7 @@ mark {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
+  margin-top: clamp(36px, 4vw, 60px);
   --cap: 44px;
 }
 .tabs {
@@ -213,9 +212,26 @@ mark {
   color: var(--ink);
 }
 .tabs button[aria-pressed='true'] {
-  background: var(--surface);
-  box-shadow: 0 0 0 0.5px var(--line2), 0 1px 2px rgba(3, 18, 42, 0.12);
-  color: var(--ink);
+  background: var(--primary-fill);
+  box-shadow: var(--primary-shadow);
+  color: #fff;
+}
+/* A new passage comes in from below, so that a choice is seen to be taken. */
+.para,
+.card {
+  animation: swap 460ms var(--ease-out);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .para,
+  .card {
+    animation: none;
+  }
 }
 @media (max-width: 767px) {
   .stage {

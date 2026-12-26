@@ -64,7 +64,7 @@ The Gemini API has a free tier. What you send while using it may be used to impr
 
 ### “Unable to reach the AI service” or “The AI service did not respond”
 
-The AI request could not get through. Check your internet connection, proxy, or VPN and try again. If your network blocks the provider, [connect another one](/guide/ai-providers).
+The AI request could not get through. Check your internet connection, proxy, or VPN and try again. If your network blocks the provider, [change the model](/guide/ai-providers) from the card. If you only need the text in the capture, click **Extract text**: it is read on your computer, without a connection.
 
 ### “Not available in your region”
 
@@ -97,7 +97,7 @@ Records are **off by default**. Turn on **Keep records** in **Settings → Gener
 
 ### How do I turn off the frame around my screenshots?
 
-Go to **Settings → Frame** and choose **None**, or turn it off only for copied or only for saved screenshots. You can also click **Remove frame** and then **Always leave it off** on the card that appears when you copy or save a screenshot. See [Frame](/guide/capture#frame).
+Go to **Settings → Frame** and choose **None**, or turn it off only for copied or only for saved screenshots. To take it off a single picture, click **Remove frame** on the card that appears when you copy or save a screenshot. See [Frame](/guide/capture#frame).
 
 ### Can I keep Snippai out of my own screen recordings?
 
