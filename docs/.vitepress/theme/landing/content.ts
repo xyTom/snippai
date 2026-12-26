@@ -310,8 +310,8 @@ export const en: Content = {
     headline: [{ app: 'text', body: { kind: 'text', text: 'A screenshot tool, with answers built in.' } }]
   },
   tools: {
-    title: 'Most screenshots\ndon’t need AI.',
-    lede: 'So Snippai is a proper screenshot tool first. Point at things, number the steps, cover what others shouldn’t see. No model, no account.',
+    title: 'A great screenshot\ntool first.',
+    lede: 'Draw arrows, number steps, and hide private info. Ready out of the box, no account needed.',
     hint: 'Pick a tool and draw on the capture.',
     hintTouch: 'Tap a tool to see what it does.',
     toolbar: 'Capture tools',
@@ -338,7 +338,7 @@ export const en: Content = {
     recognize: 'Recognize',
     note: 'I ordered one',
     hide: 'Hide private info',
-    hidden: '{n} hidden — check for any left',
+    hidden: '{n} hidden. Check for anything missed.',
     facts: [
       {
         icon: 'hide',
@@ -352,8 +352,8 @@ export const en: Content = {
       },
       {
         icon: 'text',
-        name: 'Text and QR codes, without a model',
-        text: 'Your own computer can read printed text in English, Chinese, Japanese and most languages in Latin script.'
+        name: 'Text and QR codes, offline',
+        text: 'Read English, Chinese, Japanese, most Latin-script text, and QR codes right on your computer.'
       }
     ],
     order: {
@@ -750,8 +750,8 @@ export const zh: Content = {
     headline: [{ app: 'text', body: { kind: 'text', text: '截图，自带答案' } }]
   },
   tools: {
-    title: '大多数截图，用不上 AI',
-    lede: '画箭头、标序号、打码，不用 AI，也不用登录',
+    title: '好用，从截图本身开始',
+    lede: '画箭头、标序号、一键打码，日常截图开箱就能用',
     hint: '选一个工具，直接在图上画',
     hintTouch: '点一个工具，看看它的效果',
     toolbar: '截图工具',
@@ -787,13 +787,13 @@ export const zh: Content = {
       },
       {
         icon: 'copy',
-        name: '只想截图，就不碰 AI',
-        text: '选“仅截图”，图片直接进剪贴板，不发给 AI'
+        name: '纯截图模式，直接进剪贴板',
+        text: '选“仅截图”，截完即复制，不经过任何云端'
       },
       {
         icon: 'text',
-        name: '文字和二维码，不用模型也能读',
-        text: '印刷的中文、英文、日文等，本机就能识别'
+        name: '文字和二维码，离线也能读',
+        text: '中、英、日文都能认，不联网也能在本机直接识别'
       }
     ],
     order: {
@@ -818,7 +818,7 @@ export const zh: Content = {
   },
   see: {
     title: '想知道答案，按回车',
-    lede: '自动认出你截的是什么，再按一次回车就能复制',
+    lede: '它会认出你截的是什么，结果出来后按回车就能复制',
     from: '截到',
     to: '得到',
     rows: [
@@ -914,8 +914,8 @@ export const zh: Content = {
     again: '再录一次'
   },
   place: {
-    title: '能选中，就不用截',
-    lede: '选中文字，按下快捷键，就能用结果直接替换原文',
+    title: '选中文字，直接处理',
+    lede: '不用截图、不用来回复制，按下快捷键就地替换',
     cases: [
       {
         app: 'translate',
@@ -940,7 +940,7 @@ export const zh: Content = {
   },
   pin: {
     title: '钉在眼前，随时能看',
-    lede: '截图一直浮在最前面，边看边做，试试固定这一张',
+    lede: '截图一直浮在最前面，边看边做。试试固定这一张',
     sheet: '快捷键',
     pinned: '已固定，接着往下看',
     keys: [
@@ -953,7 +953,7 @@ export const zh: Content = {
   },
   versus: {
     title: '直接把截图拖进 ChatGPT\u00a0不行吗？',
-    lede: '偶尔问一张图，用它就够了，天天要截图，用 Snippai 更顺手',
+    lede: '偶尔问一张图，用它就够了。每天都要截，Snippai 省事得多',
     chat: '聊天窗口',
     rows: [
       {
@@ -987,7 +987,7 @@ export const zh: Content = {
   },
   yours: {
     title: '你不按，它不动',
-    lede: '按下快捷键，才读取屏幕或选中的文字，需要识别，才发给你选的 AI，使用统计里没有截图',
+    lede: '只有按下快捷键，才读取屏幕或选中文字；只有需要识别，才发给你选的 AI',
     rows: [
       {
         name: '模型',
@@ -1008,7 +1008,7 @@ export const zh: Content = {
         linkText: '了解详情'
       },
       { name: '记录', text: '默认关闭，打开后也只保存在本机，不会上传' },
-      { name: '密钥', text: 'API 密钥由系统的安全存储加密，只保存在本机' },
+      { name: '密钥', text: 'API 密钥加密保存在你自己电脑上' },
       { name: '账户', text: '不登录，也能用全部截图和识别功能' }
     ]
   },
