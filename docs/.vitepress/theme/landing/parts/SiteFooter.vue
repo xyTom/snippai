@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import type { Content } from '../content'
+import Say from './Say.vue'
 
 defineProps<{ t: Content }>()
 
@@ -8,9 +9,9 @@ const to = (href: string) => (href.startsWith('/') ? withBase(href) : href)
 </script>
 
 <template>
-  <footer class="foot">
+  <footer class="foot t-dark">
     <div class="sn-wrap">
-      <p>{{ t.footer.license }}</p>
+      <p><img :src="withBase('/logo.png')" alt="" width="34" height="34" /><Say :text="t.footer.license" /></p>
       <div v-for="group in t.footer.groups" :key="group.name">
         <h3>{{ group.name }}</h3>
         <ul>
@@ -42,7 +43,11 @@ ul {
 p {
   max-width: 17em;
   text-wrap: balance;
-  color: var(--faint);
+  color: var(--ink3);
+}
+img {
+  display: block;
+  margin-bottom: 14px;
 }
 h3 {
   margin-bottom: 12px;
@@ -55,11 +60,11 @@ ul {
   list-style: none;
 }
 a {
-  color: var(--mute) !important;
+  color: var(--ink2);
   transition: color 150ms ease;
 }
 a:hover {
-  color: var(--ink) !important;
+  color: var(--ink);
 }
 @media (max-width: 767px) {
   .sn-wrap {

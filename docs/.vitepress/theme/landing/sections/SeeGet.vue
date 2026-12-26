@@ -2,8 +2,10 @@
 import { ref } from 'vue'
 import type { Content } from '../content'
 import { clamp, useScrollFrame } from '../use'
+import AppIcon from '../parts/AppIcon.vue'
+import Say from '../parts/Say.vue'
 
-/** What Snippai turns into what. The line at reading height is lit. */
+/** What Snippai turns into what, and the app that does it. The line at reading height is lit. */
 defineProps<{ t: Content }>()
 
 const list = ref<HTMLElement | null>(null)
@@ -13,23 +15,26 @@ useScrollFrame(() => {
   const el = list.value
   if (!el) return
   const rect = el.getBoundingClientRect()
-  const at = (window.innerHeight * 0.5 - rect.top) / rect.height
+  const at = (window.innerHeight * 0.54 - rect.top) / rect.height
   lit.value = clamp(Math.floor(at * el.children.length), 0, el.children.length - 1)
 })
 </script>
 
 <template>
-  <section class="see">
+  <section id="see" class="see t-light" data-nav="light">
     <div class="sn-wrap">
-      <h2 class="sn-sr">{{ t.see.title }}</h2>
+      <div class="sn-pair">
+        <h2 class="sn-h2"><Say :text="t.see.title" /></h2>
+        <p class="sn-lede"><Say :text="t.see.lede" /></p>
+      </div>
       <p class="top" aria-hidden="true">
         <span>{{ t.see.from }}</span><span>{{ t.see.to }}</span>
       </p>
       <ul ref="list">
-        <li v-for="(row, n) in t.see.rows" :key="row[0]" :class="{ lit: n === lit }">
-          <span>{{ row[0] }}</span>
+        <li v-for="(row, n) in t.see.rows" :key="row.app" :class="{ lit: n === lit }">
+          <span>{{ row.from }}</span>
           <span class="sn-sr">→</span>
-          <strong>{{ row[1] }}</strong>
+          <strong><AppIcon :app="row.app" /><span :class="{ 'sn-sweep': n === lit }">{{ row.to }}</span></strong>
         </li>
       </ul>
     </div>
@@ -38,18 +43,18 @@ useScrollFrame(() => {
 
 <style scoped>
 .see {
-  padding-block: clamp(84px, 17vw, 260px) clamp(40px, 5vw, 80px);
+  padding-block: clamp(72px, 8vw, 120px) clamp(96px, 11vw, 168px);
 }
 .top,
 li {
   display: grid;
-  grid-template-columns: 0.86fr 1fr;
-  column-gap: clamp(20px, 4vw, 64px);
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(16px, 4vw, 56px);
 }
 .top {
-  margin: 0 0 clamp(18px, 2vw, 28px);
-  color: var(--faint);
-  font-size: 16px;
+  margin: clamp(48px, 6vw, 84px) 0 10px;
+  color: var(--ink3);
+  font-size: 15px;
 }
 ul {
   margin: 0;
@@ -57,53 +62,49 @@ ul {
   list-style: none;
 }
 li {
-  align-items: baseline;
-  padding: clamp(9px, 0.95vw, 14px) 0;
-  font-size: clamp(25px, 4.3vw, 62px);
+  align-items: center;
+  padding: clamp(11px, 1.05vw, 15px) 0;
+  border-top: 1px solid var(--line);
+  font-size: clamp(20px, 2.9vw, 42px);
   font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.042em;
-  color: #34343b;
-  transition: color 380ms ease;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  color: #8391aa;
+  transition: color 300ms ease;
+}
+li:last-child {
+  border-bottom: 1px solid var(--line);
 }
 strong {
-  position: relative;
-  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
   font-weight: inherit;
 }
-/* The capture's light, behind the answer you are reading. */
-strong::before {
-  content: '';
-  position: absolute;
-  inset: 20% -3% 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #ff4d7d, #ff8a4c 28%, #b150ff 62%, #32aaff);
-  filter: blur(34px);
-  opacity: 0;
-  transition: opacity 500ms ease;
-}
-.see {
-  position: relative;
-  z-index: 0;
+.app-icon {
+  font-size: 1.12em;
+  letter-spacing: 0;
+  filter: saturate(0.35) opacity(0.5);
+  transform: scale(0.86);
+  transition:
+    filter 300ms ease,
+    transform 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .lit {
-  color: #9a9aa3;
+  color: var(--ink);
 }
-.lit strong {
-  color: #fff;
-}
-.lit strong::before {
-  opacity: 0.62;
-}
-@media (max-width: 767px) {
-  .top,
-  li {
-    grid-template-columns: 1fr 1fr;
-  }
+.lit .app-icon {
+  filter: none;
+  transform: none;
 }
 .sn:lang(zh) li {
-  font-size: clamp(23px, 3.7vw, 54px);
-  line-height: 1.24;
-  letter-spacing: -0.01em;
+  font-size: clamp(20px, 2.6vw, 37px);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-icon {
+    transition: none;
+  }
 }
 </style>

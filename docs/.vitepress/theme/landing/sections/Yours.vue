@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import type { Content } from '../content'
+import Say from '../parts/Say.vue'
 
 defineProps<{ t: Content }>()
 </script>
 
 <template>
-  <section class="yours">
+  <section class="yours t-light" data-nav="light">
     <div class="sn-wrap">
-      <div class="copy">
-        <h2 class="sn-h2">{{ t.yours.title }}</h2>
-        <p class="sn-lede">{{ t.yours.lede }}</p>
+      <div class="sn-pair">
+        <h2 class="sn-h2"><Say :text="t.yours.title" /></h2>
+        <p class="sn-lede"><Say :text="t.yours.lede" /></p>
       </div>
       <dl>
         <div v-for="row in t.yours.rows" :key="row.name">
           <dt>{{ row.name }}</dt>
           <dd>
-            {{ row.text }}
+            <span><Say :text="row.text" /></span>{{ ' ' }}
             <a v-if="row.link" class="sn-link" :href="withBase(row.link)">{{ row.linkText }}</a>
           </dd>
         </div>
@@ -27,11 +28,8 @@ defineProps<{ t: Content }>()
 
 <style scoped>
 .yours {
-  padding-block: clamp(60px, 7vw, 110px) clamp(70px, 8vw, 120px);
-}
-.copy {
-  display: grid;
-  gap: 26px;
+  --ground: #fff;
+  padding-block: clamp(96px, 11vw, 168px);
 }
 dl {
   margin: clamp(56px, 7vw, 100px) 0 0;
@@ -55,7 +53,7 @@ dt {
 dd {
   max-width: 34em;
   margin: 0;
-  color: #b9b9c1;
+  color: var(--ink2);
   font-size: clamp(17px, 1.45vw, 20px);
   line-height: 1.5;
   text-wrap: pretty;
@@ -67,6 +65,10 @@ dd a {
   letter-spacing: 0;
 }
 .sn:lang(zh) dd {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.9em;
+  max-width: none;
   line-height: 1.7;
 }
 @media (max-width: 767px) {

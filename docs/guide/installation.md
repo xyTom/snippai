@@ -18,7 +18,11 @@ xattr -dr com.apple.quarantine /Applications/Snippai.app
 ```
 :::
 
-macOS will also ask for **Screen Recording** permission the first time you take a screenshot. Allow it under **System Settings → Privacy & Security → Screen Recording**, then restart Snippai.
+When you open Snippai for the first time, a short guide leads you to the **Screen Recording** permission, which captures need. Turn on the switch next to Snippai in System Settings; Snippai then reopens by itself and continues where you were. The **Accessibility** permission is only needed for selected text and automatic scrolling, and is optional.
+
+::: tip After an update
+macOS may treat a new version of Snippai as a different app and stop honoring a permission although its switch is on. Snippai then asks you to turn the switch on once more. macOS may also ask for your password when Snippai reads a saved API key for the first time after an update.
+:::
 
 ## Windows
 
@@ -55,7 +59,7 @@ On Wayland desktops (GNOME or KDE Plasma on Wayland), the system may prevent app
 
 ## Updating
 
-Snippai does not update itself. To update, download the latest release and install it over the existing version — your settings and history are kept.
+Snippai does not update itself. To update, download the latest release and install it over the existing version — your settings and records are kept.
 
 ## Which file do I need?
 

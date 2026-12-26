@@ -20,11 +20,12 @@ defineProps<{ t: Content }>()
 <style scoped>
 .sheet {
   padding: 1.45em 1.6em 1.1em;
-  background: #ffd45e;
-  color: #241a02;
+  border-radius: 6px;
+  background: #ffc02b;
+  color: #0b1830;
   font-size: var(--sheet, 17px);
-  --key-bg: rgba(255, 255, 255, 0.5);
-  --key-line: rgba(36, 26, 2, 0.2);
+  --key: rgba(255, 255, 255, 0.62);
+  --key-edge: rgba(11, 24, 48, 0.2);
 }
 p {
   margin: 0 0 0.55em;
@@ -42,7 +43,7 @@ dl div {
   justify-content: space-between;
   gap: 1.4em;
   padding: 0.55em 0;
-  border-top: 1px solid rgba(36, 26, 2, 0.17);
+  border-top: 1px solid rgba(11, 24, 48, 0.16);
 }
 dt {
   font-weight: 500;

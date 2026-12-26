@@ -11,7 +11,10 @@ import InPlace from './sections/InPlace.vue'
 import LongShot from './sections/LongShot.vue'
 import OneSnip from './sections/OneSnip.vue'
 import PinIt from './sections/PinIt.vue'
+import Record from './sections/Record.vue'
 import SeeGet from './sections/SeeGet.vue'
+import Tools from './sections/Tools.vue'
+import Versus from './sections/Versus.vue'
 import YourTurn from './sections/YourTurn.vue'
 import Yours from './sections/Yours.vue'
 
@@ -24,11 +27,14 @@ const t = computed(() => (lang.value.startsWith('zh') ? zh : en))
     <SiteNav :t="t" />
     <main>
       <HeroDesk :key="t.lang" :t="t" />
+      <Tools :t="t" />
       <SeeGet :t="t" />
       <OneSnip :t="t" />
-      <LongShot :t="t" />
       <InPlace :t="t" />
+      <LongShot :t="t" />
+      <Record :t="t" />
       <PinIt :t="t" />
+      <Versus :t="t" />
       <Yours :t="t" />
       <YourTurn :t="t" />
     </main>

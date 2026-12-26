@@ -2,15 +2,18 @@
 import { computed } from 'vue'
 import { useIsApple } from '../use'
 
-/** A Snippai shortcut: the shared modifiers plus `letter`. */
-const props = defineProps<{ letter: string }>()
+/**
+ * A Snippai shortcut: the shared modifiers plus `letter`. Caps are as large as
+ * the text they stand in; `big` ones have a side to them and go down.
+ */
+const props = defineProps<{ letter: string; big?: boolean; pressed?: boolean }>()
 const apple = useIsApple()
 const keys = computed(() => (apple.value ? ['⌘', '⇧', props.letter] : ['Ctrl', 'Shift', props.letter]))
 </script>
 
 <template>
-  <span class="keys">
-    <kbd v-for="key in keys" :key="key">{{ key }}</kbd>
+  <span class="keys" :class="{ big, pressed }">
+    <kbd v-for="key in keys" :key="key" class="sn-sq" :data-word="key.length > 1 || undefined">{{ key }}</kbd>
   </span>
 </template>
 
@@ -22,13 +25,41 @@ const keys = computed(() => (apple.value ? ['⌘', '⇧', props.letter] : ['Ctrl
 kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 1.85em;
-  height: 1.85em;
-  padding: 0 0.5em;
-  border: 1px solid var(--key-line, rgba(255, 255, 255, 0.14));
-  border-radius: 0.42em;
-  background: var(--key-bg, rgba(255, 255, 255, 0.07));
+  min-width: 1.75em;
+  height: 1.75em;
+  padding: 0 0.45em;
+  border-radius: 0.5em;
+  background: var(--key, var(--surface));
+  box-shadow:
+    inset 0 0 0 1px var(--key-edge, var(--line2)),
+    inset 0 -1.5px 0 var(--key-edge, var(--line2));
   color: inherit;
   font: 500 1em/1 var(--sans);
+}
+.big {
+  gap: calc(var(--cap, 56px) * 0.16);
+}
+.big kbd {
+  min-width: var(--cap, 56px);
+  height: var(--cap, 56px);
+  padding: 0 calc(var(--cap, 56px) * 0.28);
+  border-radius: calc(var(--cap, 56px) * 0.3);
+  box-shadow:
+    inset 0 0 0 1px var(--line2),
+    0 3px 0 var(--line2);
+  color: var(--ink);
+  font-size: calc(var(--cap, 56px) * 0.42);
+  transition:
+    transform 120ms,
+    box-shadow 120ms;
+}
+.big kbd[data-word] {
+  font-size: calc(var(--cap, 56px) * 0.3);
+}
+.pressed kbd {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 1px var(--line2),
+    0 0 0 var(--line2);
 }
 </style>

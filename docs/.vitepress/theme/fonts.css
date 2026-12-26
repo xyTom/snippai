@@ -1,19 +1,19 @@
 /*
- * Subset, self-hosted fonts. Instrument Sans and the mono are used on every
- * page; the rest belong to the homepage's props (a textbook, a menu, a poster)
- * and are only fetched there. Licences: landing/fonts/LICENSE.txt.
+ * Self-hosted fonts. Geist is the app's own type and is used on every page;
+ * the rest belong to the homepage's props (a textbook, a menu, a poster) and
+ * are only fetched there. Licences: landing/fonts/LICENSE.txt.
  */
 
 @font-face {
-  font-family: "Instrument Sans";
-  src: url("./landing/fonts/instrument-sans.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Geist";
+  src: url("./landing/fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: "Snippai Mono";
-  src: url("./landing/fonts/jetbrains-mono.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Geist Mono";
+  src: url("./landing/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { icons } from '../icons'
+import { icons, type IconName } from '../icons'
 
-defineProps<{ name: keyof typeof icons }>()
+defineProps<{ name: IconName }>()
 </script>
 
 <template>

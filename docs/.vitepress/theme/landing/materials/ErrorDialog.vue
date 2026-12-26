@@ -47,7 +47,7 @@ p {
 }
 .m {
   margin-top: 4px;
-  font-family: 'Snippai Mono', ui-monospace, monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 13px;
   line-height: 1.5;
   color: #46464d;

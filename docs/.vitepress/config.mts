@@ -7,9 +7,9 @@ const site = 'https://snip.js.org'
 
 export default defineConfig({
   title: 'Snippai',
-  description: 'AI-powered snipping tool — snip anything, solve everything',
+  description: 'A screenshot tool with answers built in',
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'icon', type: 'image/png', href: '/logo.png' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Snippai' }],
     ['meta', { property: 'og:image', content: `${site}/og.jpg` }],
@@ -18,7 +18,7 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }]
   ],
   transformHead: ({ assets, title, description }) => {
-    const font = assets.find((file) => /instrument-sans\.[\w-]+\.woff2$/.test(file))
+    const font = assets.find((file) => /\/geist\.[\w-]+\.woff2$/.test(file))
     return [
       ...(font ? [['link', { rel: 'preload', href: font, as: 'font', type: 'font/woff2', crossorigin: '' }] as HeadConfig] : []),
       ['meta', { property: 'og:title', content: title }],
@@ -27,7 +27,7 @@ export default defineConfig({
   },
 
   themeConfig: {
-    logo: '/logo.svg',
+    logo: '/logo.png',
     socialLinks: [{ icon: 'github', link: repo }],
     search: {
       provider: 'local',
@@ -64,16 +64,17 @@ export default defineConfig({
               text: 'Get Started',
               items: [
                 { text: 'Getting Started', link: '/guide/getting-started' },
-                { text: 'Installation', link: '/guide/installation' }
+                { text: 'Installation', link: '/guide/installation' },
+                { text: 'Connect a Model', link: '/guide/ai-providers' }
               ]
             },
             {
               text: 'Features',
               items: [
                 { text: 'Taking Screenshots', link: '/guide/capture' },
-                { text: 'Recognition Modes', link: '/guide/recognition-modes' },
+                { text: 'Apps', link: '/guide/recognition-modes' },
+                { text: 'Make Your Own App', link: '/guide/make-apps' },
                 { text: 'Settings', link: '/guide/settings' },
-                { text: 'Use Your Own AI Models', link: '/guide/ai-providers' },
                 { text: 'Account & Sign-in', link: '/guide/account' }
               ]
             },
@@ -101,16 +102,17 @@ export default defineConfig({
               text: '快速上手',
               items: [
                 { text: '快速开始', link: '/zh/guide/getting-started' },
-                { text: '安装', link: '/zh/guide/installation' }
+                { text: '安装', link: '/zh/guide/installation' },
+                { text: '连接模型', link: '/zh/guide/ai-providers' }
               ]
             },
             {
               text: '功能',
               items: [
                 { text: '截图', link: '/zh/guide/capture' },
-                { text: '识别模式', link: '/zh/guide/recognition-modes' },
+                { text: '应用', link: '/zh/guide/recognition-modes' },
+                { text: '新建自己的应用', link: '/zh/guide/make-apps' },
                 { text: '设置', link: '/zh/guide/settings' },
-                { text: '使用自己的 AI 模型', link: '/zh/guide/ai-providers' },
                 { text: '账户与登录', link: '/zh/guide/account' }
               ]
             },

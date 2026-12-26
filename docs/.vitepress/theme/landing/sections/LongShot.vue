@@ -3,14 +3,16 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Content } from '../content'
 import { clamp, useScrollFrame } from '../use'
 import DeepSea from '../materials/DeepSea.vue'
+import FocusCorners from '../parts/FocusCorners.vue'
 import Icon from '../parts/Icon.vue'
+import Say from '../parts/Say.vue'
 
 /**
  * Long screenshot, taken by the visitor's own scrolling. The page underneath
  * is real and scrolls normally; the frame, the control bar and the growing
  * image stay on top of it.
  */
-defineProps<{ t: Content }>()
+const props = defineProps<{ t: Content }>()
 
 const root = ref<HTMLElement | null>(null)
 /** Share of the page captured so far. It never shrinks: frames are kept. */
@@ -30,6 +32,13 @@ const strip = computed(() => {
 const done = computed(() => taken.value >= 0.995)
 const pixels = computed(() => Math.round(taken.value * size.value.h).toLocaleString('en-US'))
 const width = computed(() => size.value.w.toLocaleString('en-US'))
+const status = computed(() => {
+  const { done: finished, scrolling, paused: stopped, capturing, ready } = props.t.long
+  if (done.value) return finished
+  if (auto.value) return scrolling
+  if (paused.value) return stopped
+  return taken.value > 0.2 ? capturing : ready
+})
 
 useScrollFrame(() => {
   const el = root.value
@@ -85,17 +94,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="root" class="long" data-nav="hide">
+  <section id="long" ref="root" class="long" data-nav="hide">
     <DeepSea :zh="t.lang !== 'en'" />
 
     <div class="sn-wrap head">
-      <h2 class="sn-h2">{{ t.long.title }}</h2>
-      <p class="sn-lede">{{ t.long.lede }}</p>
+      <h2 class="sn-h2"><Say :text="t.long.title" /></h2>
+      <p class="sn-lede"><Say :text="t.long.lede" /></p>
     </div>
 
     <div class="over">
       <div class="view">
-        <i class="c lt" /><i class="c rt" /><i class="c rb" /><i class="c lb" />
+        <div class="edge"><FocusCorners :gap="0" :arm="54" :radius="34" /></div>
 
         <!-- The image so far -->
         <div class="strip" :class="{ done, empty: !taken }" aria-hidden="true">
@@ -116,13 +125,16 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div class="bar">
-          <span class="px">{{ width }} × {{ pixels }}</span>
-          <button v-if="!done" type="button" @click="toggle">
-            <Icon :name="auto ? 'pause' : 'down'" />
-            {{ auto ? t.long.pause : paused ? t.long.resume : t.long.auto }}
+        <div class="bar t-light sn-sq">
+          <i class="dot" :class="{ still: done || paused }" />
+          <span class="status">
+            {{ status }}
+            <span class="px">{{ width }} × {{ pixels }} px</span>
+          </span>
+          <button v-if="!done" type="button" class="auto sn-sq" @click="toggle">
+            <Icon :name="auto ? 'pause' : 'play'" />{{ auto ? t.long.pause : paused ? t.long.resume : t.long.auto }}
           </button>
-          <span v-else class="ok"><Icon name="check" />{{ t.long.image }}</span>
+          <a class="ok sn-sq" href="#place" :class="{ early: !done }">{{ t.long.image }}<span aria-hidden="true">↵</span></a>
         </div>
       </div>
     </div>
@@ -143,7 +155,7 @@ onBeforeUnmount(() => {
   color: #04212e;
 }
 .head .sn-h2 {
-  font-size: clamp(52px, 9vw, 138px);
+  font-size: clamp(50px, 8vw, 120px);
 }
 .head .sn-lede {
   color: #04313f;
@@ -161,37 +173,9 @@ onBeforeUnmount(() => {
   height: 100vh;
   height: 100svh;
 }
-.c {
-  --i: clamp(12px, 1.7vw, 24px);
+.edge {
   position: absolute;
-  width: clamp(28px, 3vw, 44px);
-  height: clamp(28px, 3vw, 44px);
-  border: 0 solid #fff;
-  filter: drop-shadow(0 0 6px rgba(4, 33, 46, 0.35));
-}
-.lt {
-  left: var(--i);
-  top: var(--i);
-  border-width: 5px 0 0 5px;
-  border-top-left-radius: 14px;
-}
-.rt {
-  right: var(--i);
-  top: var(--i);
-  border-width: 5px 5px 0 0;
-  border-top-right-radius: 14px;
-}
-.rb {
-  right: var(--i);
-  bottom: var(--i);
-  border-width: 0 5px 5px 0;
-  border-bottom-right-radius: 14px;
-}
-.lb {
-  left: var(--i);
-  bottom: var(--i);
-  border-width: 0 0 5px 5px;
-  border-bottom-left-radius: 14px;
+  inset: clamp(10px, 1.5vw, 22px);
 }
 .strip {
   position: absolute;
@@ -227,52 +211,91 @@ onBeforeUnmount(() => {
 }
 .done .film {
   box-shadow:
-    0 0 0 1.5px #fff,
-    0 0 34px 2px rgba(255, 138, 76, 0.55),
-    0 0 70px 14px rgba(181, 123, 255, 0.45),
-    0 0 90px 26px rgba(62, 207, 255, 0.3);
+    0 0 0 2px var(--signal),
+    0 18px 50px rgba(0, 0, 0, 0.4);
 }
 .bar {
   position: absolute;
   left: 50%;
-  bottom: clamp(26px, 4.4vh, 44px);
+  bottom: clamp(28px, 4.6vh, 46px);
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 0 7px 0 20px;
+  gap: 8px;
+  height: 52px;
+  padding: 0 9px 0 18px;
   transform: translateX(-50%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  background: #111115;
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.35);
-  color: #ececef;
-  font-size: 14.5px;
+  border-radius: 21px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  font-size: 13.5px;
   font-weight: 500;
+  line-height: 17px;
   white-space: nowrap;
   pointer-events: auto;
 }
-.px {
-  min-width: 7.4em;
-  font-variant-numeric: tabular-nums;
+.dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--signal);
 }
-.bar button,
+.dot:not(.still)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: ripple 1.6s ease-out infinite;
+}
+@keyframes ripple {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+.status {
+  display: grid;
+  min-width: 12.5em;
+}
+.px {
+  color: var(--ink3);
+  font: 500 11px/14px var(--mono);
+}
+.auto,
 .ok {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   height: 34px;
-  padding: 0 14px 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: #f4f4f5;
-  color: #0b0b0e;
-  font: 600 14px var(--sans);
-  cursor: pointer;
+  padding: 0 12px;
+  border-radius: 13px;
+  font-weight: 600;
+  transition:
+    background-color 180ms,
+    filter 180ms;
+}
+.auto {
+  color: var(--ink2);
+}
+.auto:hover {
+  background: var(--hover);
 }
 .ok {
-  background: #d9f99d;
-  cursor: default;
+  background: var(--primary-fill);
+  box-shadow: var(--primary-shadow);
+  color: var(--onprimary) !important;
+}
+.ok:hover {
+  filter: var(--primary-hover);
+}
+.ok span {
+  font-weight: 500;
+  opacity: 0.62;
 }
 .bar svg {
   width: 15px;
@@ -282,8 +305,19 @@ onBeforeUnmount(() => {
   .strip {
     right: 26px;
   }
+  .status {
+    min-width: 10em;
+  }
+  .early {
+    display: none;
+  }
   .head .sn-lede {
     max-width: calc(100% - 72px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot::after {
+    display: none;
   }
 }
 </style>

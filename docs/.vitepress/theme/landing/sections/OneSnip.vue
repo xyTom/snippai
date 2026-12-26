@@ -5,6 +5,7 @@ import { reducedMotion, useInView } from '../use'
 import ExhibitionPoster from '../materials/ExhibitionPoster.vue'
 import ResultCard from '../parts/ResultCard.vue'
 import SnipFrame from '../parts/SnipFrame.vue'
+import Say from '../parts/Say.vue'
 
 /** One capture, read five ways. Turns the pages itself until a mode is picked. */
 const props = defineProps<{ t: Content }>()
@@ -12,6 +13,9 @@ const props = defineProps<{ t: Content }>()
 const stage = ref<HTMLElement | null>(null)
 const inView = useInView(stage, { threshold: 0.35 })
 const active = ref(0)
+/** Lit for a moment when it comes into view, as while it is recognized. */
+const reading = ref(false)
+let read = false
 let timer: ReturnType<typeof setInterval> | undefined
 
 function stop() {
@@ -30,6 +34,10 @@ onMounted(() => {
     inView,
     (visible) => {
       stop()
+      if (visible && !read) {
+        read = reading.value = true
+        setTimeout(() => (reading.value = false), 2600)
+      }
       if (!visible || touched || reducedMotion()) return
       timer = setInterval(() => {
         active.value = (active.value + 1) % props.t.one.results.length
@@ -42,16 +50,16 @@ onBeforeUnmount(stop)
 </script>
 
 <template>
-  <section class="one">
+  <section class="one t-dark">
     <div class="sn-wrap grid">
       <div class="copy">
-        <h2 class="sn-h2">{{ t.one.title }}</h2>
-        <p class="sn-lede">{{ t.one.lede }}</p>
+        <h2 class="sn-h2"><Say :text="t.one.title" /></h2>
+        <p class="sn-lede"><Say :text="t.one.lede" /></p>
       </div>
       <div ref="stage" class="stage">
         <div class="capture" role="img" :aria-label="t.one.poster">
           <ExhibitionPoster :spots="t.one.results[active].spots" />
-          <SnipFrame :glow="inView" />
+          <SnipFrame :glow="reading" />
         </div>
         <div class="answer">
           <ResultCard fixed :t="t" :results="t.one.results" :active="active" @select="choose" />
@@ -63,7 +71,7 @@ onBeforeUnmount(stop)
 
 <style scoped>
 .one {
-  padding-block: clamp(120px, 15vw, 220px) clamp(120px, 14vw, 200px);
+  padding-block: clamp(110px, 13vw, 190px);
 }
 .grid {
   display: grid;
@@ -80,13 +88,18 @@ onBeforeUnmount(stop)
 }
 .capture {
   position: relative;
-  width: min(68%, 500px);
+  width: min(68%, 470px);
+  border-radius: 6px;
+  box-shadow: 0 40px 110px -20px rgba(176, 80, 255, 0.35);
+}
+.capture :deep(.poster) {
+  border-radius: 6px;
 }
 /* The card overlaps the capture's edge, where the app would put it. */
 .answer {
   position: absolute;
   right: 0;
-  top: 35%;
+  top: 34%;
   width: 392px;
 }
 @media (max-width: 1023px) {

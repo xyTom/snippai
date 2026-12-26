@@ -11,21 +11,25 @@ Snippai 为 macOS、Windows、Linux 提供原生安装包，全部可在 [GitHub
 3. 从应用程序中打开 Snippai。
 
 ::: tip macOS 首次启动
-Snippai 的发布版本未经 Apple 公证。如果 macOS 提示"无法验证开发者"，右键点击 **Snippai.app** 选择**打开**并确认。如果仍无法打开，可在终端中移除隔离属性（只需一次）：
+Snippai 的发布版本未经 Apple 公证。如果 macOS 提示“无法验证开发者”，请右键点击 **Snippai.app** 选择**打开**并确认。如果仍无法打开，可在终端中移除隔离属性（只需一次）：
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Snippai.app
 ```
 :::
 
-第一次截图时，macOS 还会请求**屏幕录制**权限。请在**系统设置 → 隐私与安全性 → 屏幕录制**中允许 Snippai，然后重启应用。
+首次打开 Snippai 时，新手引导会带你开启截图所需的**录屏**权限。在系统设置中打开 Snippai 旁边的开关后，Snippai 会自动重新打开，并从刚才的步骤继续。**辅助功能**权限仅用于处理选中文字和自动滚动，可以不开启。
+
+::: tip 更新之后
+macOS 可能会将新版本的 Snippai 视为另一个应用，即使开关已打开，权限也可能失效。此时 Snippai 会提示你重新打开开关。更新后首次读取已保存的 API 密钥时，macOS 也可能要求输入密码。
+:::
 
 ## Windows
 
 1. 下载安装程序：`Snippai-…Setup.exe`。
 2. 运行即可，Snippai 会自动完成安装并启动。
 
-想用免安装版？下载 Windows ZIP（`Snippai-win.zip` 或 `Snippai-win32-x64.zip`），解压到任意位置，运行 `Snippai.exe`。
+如需使用免安装版，请下载 Windows ZIP（`Snippai-win.zip` 或 `Snippai-win32-x64.zip`），解压到任意位置，运行 `Snippai.exe`。
 
 ::: tip SmartScreen 提示
 Windows 可能对新下载的文件弹出 SmartScreen 警告，点击**更多信息 → 仍要运行**即可。
@@ -50,14 +54,14 @@ Windows 可能对新下载的文件弹出 SmartScreen 警告，点击**更多信
 - **其他发行版**：下载 Linux ZIP，解压后运行其中的 `Snippai` 可执行文件。
 
 ::: warning Wayland 桌面
-在 Wayland 会话下（GNOME、KDE Plasma 默认使用 Wayland），系统可能不允许应用注册全局快捷键。如果截图快捷键没有反应，请参考[常见问题：Linux 快捷键](/zh/guide/faq#linux-上截图快捷键没反应)。
+在 Wayland 会话下（GNOME、KDE Plasma 默认使用 Wayland），系统可能不允许应用注册全局快捷键。如果截图快捷键没有响应，请参考[常见问题：Linux 快捷键](/zh/guide/faq#linux-上截图快捷键没有响应)。
 :::
 
 ## 更新
 
-Snippai 不会自动更新。更新时下载最新版本覆盖安装即可，设置和历史记录都会保留。
+Snippai 不会自动更新。更新时下载最新版本覆盖安装即可，设置和记录都会保留。
 
-## 我该下载哪个文件？
+## 选择下载文件
 
 | 系统 | 文件 |
 |------|------|

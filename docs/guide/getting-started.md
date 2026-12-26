@@ -1,8 +1,8 @@
 # Getting Started
 
-Snippai is a desktop snipping tool with AI built in. Capture a formula, paragraph, table, or code to get LaTeX, plain text, Markdown, a translation, or an answer. You can also translate, rewrite, or explain text directly from another app.
+Snippai is a desktop snipping tool with AI built in. Capture a formula, paragraph, table, or code to get LaTeX, text, a table you can edit, a translation, or an answer. You can also translate, rewrite, or explain text you select in any other app.
 
-This page gets you from download to your first snip in a few minutes.
+This page gets you from download to your first capture in a few minutes.
 
 ## 1. Install Snippai
 
@@ -10,49 +10,66 @@ Download the build for your system from the [latest release](https://github.com/
 
 Snippai runs on macOS (Apple silicon and Intel), Windows, and Linux.
 
-## 2. Take your first snip
+## 2. Follow the guide
 
-1. Open Snippai. The main window lists the shortcuts for taking a screenshot and for working with selected text.
+The first time you open Snippai, or the first time after updating from a version without it, a short guide shows you what Snippai does and sets it up:
+
+1. **Permission** (macOS only) — why Snippai needs the Screen Recording permission, and where to turn it on. macOS asks for your password or Touch ID only after you click **Open System Settings**.
+2. **Capture** — try the shortcut on a set of samples. This needs no model and no connection.
+3. **Selected text** — try translating a message and replacing it in place.
+4. **AI account** — connect your ChatGPT plan or another provider, or use the free Snippai model.
+
+You can skip any step, and return to the ones you left out from the last page. If you quit in the middle, the guide continues where you stopped. To see it again, click **Settings → About → View again**.
+
+## 3. Connect a model
+
+If you skipped that step in the guide, open Snippai, click **Connect a model** at the bottom of the sidebar, and choose one of these:
+
+- **Continue with ChatGPT** to use your ChatGPT plan, or connect **OpenRouter**.
+- A provider under **Add with an API key**, such as OpenAI, Claude or Gemini. Paste your key and click **Add**.
+- **Snippai**, a free model with limited usage. Turn it on with its switch; no account or key is needed.
+
+See [Connect a Model](/guide/ai-providers) for all the options.
+
+## 4. Take your first capture
+
+1. The home page of Snippai shows the shortcuts for capturing an area and for processing selected text.
 2. Press **Ctrl + Shift + A** (Windows/Linux) or **⌘ + Shift + A** (macOS).
-3. Select the area of the screen you want to capture.
-4. By default, the screenshot stays where you captured it and a small floating card shows the recognition progress and result. You can drag the screenshot to another position; Snippai's main window stays in the background.
+3. Select an area and click **Recognize**, or press **Enter**.
+4. The capture stays where it is with colored light around it, and the result card opens next to it. You never leave the app you were in.
 
-System screenshot tools and long screenshots open the main window. You can also turn off **Show Results Next to the Capture** in Settings to use the main window for all captures.
+You can also drag an image file into the Snippai window, or copy an image and press **Ctrl/⌘ + V** there.
 
-You can also **drag an image file into the window**, or copy an image and press **Ctrl/⌘ + V** in the window, to analyze it — no screenshot needed.
+## 5. Choose an app
 
-## 3. Pick a recognition mode
+Snippai selects a suitable *app* based on the content of the capture. Other suitable apps are listed above the result; click one to switch:
 
-Above the result, choose what you want Snippai to do with the image:
+| App | Function |
+|-----|----------|
+| **Answer** | Solves problems, explains content or describes images. Supports follow-up questions |
+| **Text** | Extracts text from an image |
+| **Translate** | Translates content into the language you choose |
+| **Table** | Extracts tables that you can edit and save as Excel or CSV |
+| **Formula** | Recognizes formulas and generates LaTeX |
+| **Code** | Extracts code and explains its purpose |
+| **Color** | Extracts the main colors of an image |
+| **Calendar** | Extracts the time, location and reminder for your calendar |
+| **QR Code** | Reads QR codes and barcodes, without a model |
 
-| Mode | What you get |
-|------|--------------|
-| **Auto** | Snippai decides the best way to interpret the image |
-| **Formula** | LaTeX source plus a rendered preview |
-| **Text** | The text in the image, extracted |
-| **Table** | A Markdown table, with one-click Excel export |
-| **Translate** | The text translated into your language |
-| **Solve** | A worked answer to the question in the image |
-| **Code** | An explanation of the captured code |
-| **Image** | A description of the image |
-| **Color** | The predominant colors in the image |
-| **Calendar** | Event details saved as an .ics file |
-| **Explain** | A clear explanation of what the image shows |
+If no app is suitable, click **All apps** and describe what you need to [create an app](/guide/make-apps). See [Apps](/guide/recognition-modes) for more information.
 
-See [Recognition Modes](/guide/recognition-modes) for details on each one.
+## 6. Use the result
 
-## 4. Use the result
-
-- The result is shown as formatted text; by default the **screenshot is copied to your clipboard** the moment you take it.
-- Turn on **Auto Copy Result** in Settings if you want the recognized text copied automatically too.
-- Click **Pin to screen** to keep the screenshot floating on top of other windows.
-- In the floating card, **Copy** copies the result and closes the capture; **Esc** closes it too. By default, clicking outside closes an unpinned capture. Turn off **Close on Outside Click** in Settings if you prefer to close it manually.
+- Press **Enter** for the main button at the bottom left, such as **Copy table**. The card closes after copying.
+- Click the **pin** to keep the capture and its result on top of other windows.
+- Press **Esc** or click anywhere else to close the capture. You can also do this before the result is ready; a notification then appears in the corner of the screen.
+- By default, a capture is copied to the clipboard as soon as you take it. To copy the result instead, see **Settings → General → Copy automatically**.
 
 ## Next steps
 
-- **Try a text action** — select text in any app and press **Ctrl/⌘ + Shift + Space**. A card next to the pointer shows the translation (or the result of your last-used text action); switch to **Rewrite** or **Explain**, and press **Enter** to replace the selection with a translation or rewrite. You can also copy text and press **Ctrl/⌘ + V** in the Snippai window. See [Text Quick Actions](/guide/capture#text-quick-actions) for platform support.
+- **Process selected text** — select text in any app and press **Ctrl/⌘ + Shift + Space**. A translation opens next to it; you can switch to **Rewrite** or **Answer**. Press **Enter** to replace the selection with a translation or rewrite. See [Process selected text](/guide/capture#process-selected-text) for platform support.
 - [Installation](/guide/installation) — platform-specific install steps
-- [Screenshots and Text Actions](/guide/capture) — shortcuts, text actions, fullscreen capture, sticky notes
-- [Settings](/guide/settings) — shortcuts, language, clipboard behavior
-- [Use Your Own AI Models](/guide/ai-providers) — connect OpenAI, Gemini, or any compatible provider
+- [Captures and Text](/guide/capture) — shortcuts, selected text, long screenshots, screen recording, hiding private information, pinning, records
+- [Settings](/guide/settings) — appearance and accent color, shortcuts, language, clipboard
+- [Connect a Model](/guide/ai-providers) — accounts, API keys, models on your computer
 - [FAQ & Troubleshooting](/guide/faq) — quick answers to common issues
