@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { Content } from '../content'
-import { clamp, easeInOut, reducedMotion, tween } from '../use'
+import { clamp, easeInOut, reducedMotion, tween, useScrollFrame } from '../use'
 import { pin } from '../pin'
 import Icon from './Icon.vue'
 import ShortcutSheet from './ShortcutSheet.vue'
 
-/** The pinned capture. It floats over everything and can be dragged around. */
+/** The pinned capture. It floats over everything, can be dragged around, and leaves before the last words. */
 defineProps<{ t: Content }>()
 
 const note = ref<HTMLElement | null>(null)
@@ -55,6 +55,11 @@ function move(event: PointerEvent) {
   if (grab) keepInside(event.clientX - grab.x, event.clientY - grab.y)
 }
 
+useScrollFrame(() => {
+  const end = pin.on && document.querySelector('[data-end]')
+  if (end && end.getBoundingClientRect().top < window.innerHeight * 0.6) pin.on = false
+})
+
 const onResize = () => note.value && keepInside(at.x, at.y)
 onMounted(() => window.addEventListener('resize', onResize))
 onBeforeUnmount(() => {
@@ -84,12 +89,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .note {
-  --sheet: 13px;
+  --sheet: 10.5px;
   position: fixed;
   left: 0;
   top: 0;
   z-index: 50;
-  width: 292px;
+  width: 236px;
   transform-origin: 0 0;
   border-radius: 6px;
   box-shadow:
@@ -124,8 +129,8 @@ button svg {
 }
 @media (max-width: 767px) {
   .note {
-    --sheet: 11.5px;
-    width: 244px;
+    --sheet: 8.5px;
+    width: 206px;
   }
 }
 </style>

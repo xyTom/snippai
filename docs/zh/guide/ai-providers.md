@@ -13,11 +13,11 @@ Snippai 使用 AI 模型识别截图和文字。打开**设置 → 模型**，�
 
 ### ChatGPT
 
-使用你的 ChatGPT 套餐，无需 API 密钥。
+使用你的 ChatGPT 订阅，无需 API 密钥。
 
 1. 点击**使用 ChatGPT 继续**。
-2. 在浏览器中登录 ChatGPT，并允许 Snippai 使用你的套餐。
-3. 返回 Snippai。你的套餐可用的模型会显示在模型列表中。
+2. 在浏览器中登录 ChatGPT，并允许 Snippai 使用你的订阅。
+3. 返回 Snippai。你的订阅可用的模型会显示在模型列表中。
 
 如需查看用量或为 Snippai 设置用量上限，请在 **ChatGPT** 旁的 **…** 菜单中选择**管理用量**，或打开 [ChatGPT 设置中的用量页面](https://chatgpt.com/settings/usage)。在 **…** 菜单中还可以刷新模型列表或退出登录。
 

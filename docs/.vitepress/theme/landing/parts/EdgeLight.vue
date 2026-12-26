@@ -8,12 +8,12 @@ import { reducedMotion } from '../use'
  * does while it reads a capture. The canvas and its GL context exist only
  * while there is something to see.
  */
-const props = withDefaults(defineProps<{ on: boolean; inside?: boolean; radius?: number }>(), { radius: 6 })
+const props = withDefaults(defineProps<{ on: boolean; radius?: number }>(), { radius: 6 })
 
 const holder = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
 const visible = ref(false)
-const reach = props.inside ? 0 : EDGE_LIGHT_MARGIN
+const reach = EDGE_LIGHT_MARGIN
 
 let light: EdgeLight | null = null
 let observer: ResizeObserver | null = null
@@ -47,7 +47,7 @@ async function shine() {
   await nextTick()
   if (light || !canvas.value || !holder.value) return
   const measure = () => ({ w: holder.value?.clientWidth ?? 0, h: holder.value?.clientHeight ?? 0 })
-  light = new EdgeLight({ canvas: canvas.value, box: measure(), inside: props.inside, radius: props.radius })
+  light = new EdgeLight({ canvas: canvas.value, box: measure(), radius: props.radius })
   const still = reducedMotion()
   if (still) {
     light.start()

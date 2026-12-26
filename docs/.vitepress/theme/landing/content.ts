@@ -125,7 +125,7 @@ export interface Content {
     link: string
   }
   yours: { title: string; lede: string; rows: { name: string; text: string; link?: string; linkText?: string }[] }
-  end: { title: string; lede: string; install: string }
+  end: { slogan: string; title: string; lede: string; install: string }
   footer: { groups: { name: string; links: { text: string; href: string }[] }[]; license: string }
 }
 
@@ -195,7 +195,7 @@ export const en: Content = {
   },
   hero: {
     title: 'A screenshot tool\nwith answers built in.',
-    lede: 'Mark up, record and pin your screenshots as you always have. When you need a translation, a table or an explanation, it appears right beside the capture.',
+    lede: 'Mark up, record and pin as you always have. When you need a translation, a table or an explanation, it appears beside the capture.',
     ask: 'Try it: drag over anything here.',
     askTouch: 'Try it: tap anything here.',
     download: 'Download',
@@ -282,7 +282,7 @@ export const en: Content = {
         app: 'text',
         body: {
           kind: 'text',
-          text: 'AB is a diameter of the circle with centre O, and ∠CAB = 32°. Find ∠ABC.'
+          text: 'AB is a diameter of the circle with center O, and ∠CAB = 32°. Find ∠ABC.'
         }
       }
     ],
@@ -344,8 +344,8 @@ export const en: Content = {
     order: {
       picture: 'A captured order page with a mistake in it',
       title: 'Order 20418',
-      placed: 'Placed on 14 March',
-      arrives: 'Arrives 18 to 20 March',
+      placed: 'Placed on March 14',
+      arrives: 'Arrives March 18 to 20',
       items: [
         { name: 'Desk lamp', each: '$48.00 each', qty: '× 2', price: '$96.00' },
         { name: 'Dotted notebook', each: '$14.00 each', qty: '× 1', price: '$14.00' }
@@ -375,7 +375,7 @@ export const en: Content = {
       { app: 'calendar', from: 'A poster', to: 'a calendar event' },
       { app: 'color', from: 'A design', to: 'its colors' },
       { app: 'qr', from: 'A QR code', to: 'the link in it' },
-      { app: 'text', from: 'A locked page', to: 'plain text' }
+      { app: 'text', from: 'Unselectable text', to: 'plain text' }
     ]
   },
   one: {
@@ -388,7 +388,7 @@ export const en: Content = {
         spots: 'title',
         body: {
           kind: 'text',
-          text: 'Light and Blank Space\nSix rooms made of light\nFri 12 March – Sun 30 May 2027\n10 am – 6 pm\nOpening talk: 12 March, 6:30 pm\nWaterside Museum, Kyoto'
+          text: 'Light and Negative Space\nSix rooms made of light\nMarch 12 – May 30, 2027\n10 am – 6 pm\nOpening talk: March 12, 6:30 pm\nWaterside Museum, Kyoto'
         }
       },
       {
@@ -399,8 +399,8 @@ export const en: Content = {
           month: 'Mar',
           day: '12',
           start: '20270312T183000',
-          title: 'Opening talk: Light and Blank Space',
-          when: 'Friday 12 March 2027, 6:30 pm',
+          title: 'Opening talk: Light and Negative Space',
+          when: 'Friday, March 12, 2027, 6:30 pm',
           where: 'Waterside Museum, Kyoto'
         }
       },
@@ -432,7 +432,7 @@ export const en: Content = {
   },
   long: {
     title: 'Keep scrolling.',
-    lede: 'You are taking a long screenshot. As the page moves, Snippai stitches it into a single image.',
+    lede: 'As the page moves, Snippai stitches it into one long screenshot.',
     ready: 'Scroll the page to start',
     capturing: 'Capturing',
     scrolling: 'Auto-scrolling',
@@ -460,7 +460,7 @@ export const en: Content = {
   },
   place: {
     title: 'Or just select it.',
-    lede: 'For text you can already highlight, skip the screenshot. One click puts the result where the words were.',
+    lede: 'For text you can already highlight, skip the screenshot. Press a shortcut, then replace the original in place.',
     cases: [
       {
         app: 'translate',
@@ -514,7 +514,7 @@ export const en: Content = {
       {
         name: 'Where the result goes',
         chat: 'Into the conversation. You carry it back.',
-        snippai: 'Beside the capture. Copy it, save it for Excel, add it to your calendar, or let it replace the text you selected.'
+        snippai: 'Beside the capture. Copy it, export it to Excel, add it to your calendar, or let it replace the text you selected.'
       },
       {
         name: 'Private info',
@@ -563,7 +563,8 @@ export const en: Content = {
     ]
   },
   end: {
-    title: 'Snip anything.\nSolve everything.',
+    slogan: 'Snip anything.\nSolve everything.',
+    title: 'Your turn.',
     lede: 'Install it, press the keys, draw a box.',
     install: 'How to install'
   },
@@ -594,7 +595,7 @@ export const en: Content = {
         ]
       }
     ],
-    license: 'Snippai, for macOS, Windows and Linux.'
+    license: 'Snippai for macOS, Windows and Linux'
   }
 }
 
@@ -720,7 +721,7 @@ export const zh: Content = {
         app: 'text',
         body: {
           kind: 'text',
-          text: 'AB is a diameter of the circle with centre O, and ∠CAB = 32°. Find ∠ABC.'
+          text: 'AB is a diameter of the circle with center O, and ∠CAB = 32°. Find ∠ABC.'
         }
       }
     ],
@@ -738,7 +739,7 @@ export const zh: Content = {
   },
   tools: {
     title: '大多数截图，用不上 AI',
-    lede: '所以 Snippai 先是一款好用的截图工具，画箭头、标序号、打码都不用连接模型，也不用登录',
+    lede: 'Snippai 首先是一款好用的截图工具，画箭头、标序号、打码都不用 AI，也不用登录',
     hint: '选一个工具，直接在图上画',
     hintTouch: '点一个工具，看看它的效果',
     toolbar: '截图工具',
@@ -801,17 +802,17 @@ export const zh: Content = {
   },
   see: {
     title: '需要答案时，按一下回车',
-    lede: 'Snippai 会看你截到了什么，给出能直接用的结果，再按一下回车就复制好了',
+    lede: 'Snippai 会认出你截的内容，给出能直接用的结果，再按一次回车就能复制',
     from: '你看到的',
     to: '你得到的',
     rows: [
       { app: 'formula', from: '一个公式', to: 'LaTeX' },
       { app: 'table', from: '一张表格', to: 'Excel 文件' },
-      { app: 'translate', from: '一份法语菜单', to: '你的语言' },
+      { app: 'translate', from: '一份法语菜单', to: '中文译文' },
       { app: 'answer', from: '一道难题', to: '解题过程' },
       { app: 'code', from: '视频里的代码', to: '能粘贴的代码' },
-      { app: 'calendar', from: '一张海报', to: '日历里的日程' },
-      { app: 'color', from: '一份设计稿', to: '它的配色' },
+      { app: 'calendar', from: '一张海报', to: '日历日程' },
+      { app: 'color', from: '一份设计稿', to: '配色方案' },
       { app: 'qr', from: '一个二维码', to: '里面的链接' },
       { app: 'text', from: '禁止复制的页面', to: '纯文本' }
     ]
@@ -870,7 +871,7 @@ export const zh: Content = {
   },
   long: {
     title: '继续往下滑',
-    lede: '你正在拍一张长截图，页面一边滚动，Snippai 一边把它拼成一整张图',
+    lede: '滚动页面就能截长图，Snippai 会自动拼成一整张',
     ready: '滚动页面，开始截取',
     capturing: '正在截取',
     scrolling: '正在自动滚动',
@@ -898,7 +899,7 @@ export const zh: Content = {
   },
   place: {
     title: '能选中，就不用截',
-    lede: '本来就能选中的文字，不必先截图，一键就能用结果换掉原文，不用复制粘贴',
+    lede: '选中文字，按下快捷键，就能用结果直接替换原文',
     cases: [
       {
         app: 'translate',
@@ -922,8 +923,8 @@ export const zh: Content = {
     ]
   },
   pin: {
-    title: '固定住，一直在',
-    lede: '任何截图都能留在其他窗口上面，方便边看边做，把这一张固定住，它会跟着你往下读',
+    title: '钉住它，它就不走了',
+    lede: '截图可以一直浮在其他窗口上面，方便边看边做，试试固定这一张',
     sheet: '快捷键',
     pinned: '已固定，接着往下看',
     keys: [
@@ -936,7 +937,7 @@ export const zh: Content = {
   },
   versus: {
     title: '直接把截图拖进 ChatGPT\u00a0不行吗？',
-    lede: '可以，如果只是偶尔问一张图，用它就够了，Snippai 适合每天都要截图的人',
+    lede: '偶尔问一张图，用它就够了，Snippai 适合每天都要截图的人',
     chat: '在聊天窗口里',
     rows: [
       {
@@ -951,7 +952,7 @@ export const zh: Content = {
       },
       {
         name: '隐私信息',
-        chat: '原样发出去，除非你先自己遮住',
+        chat: '原样发出去，除非你先自己打码',
         snippai: '发送前一键打码，文字和二维码还能在本机识别'
       },
       {
@@ -961,16 +962,16 @@ export const zh: Content = {
       },
       {
         name: '不需要 AI 时',
-        chat: '它不是做这个的',
+        chat: '要另外找工具',
         snippai: '标注、长截图、录屏、GIF、固定到屏幕，照样能用'
       }
     ],
-    both: '不用二选一：Snippai 能直接用你现有的 ChatGPT 套餐',
+    both: '不用二选一：Snippai 能直接用你现有的 ChatGPT 订阅',
     link: '连接 ChatGPT'
   },
   yours: {
     title: '你不按，它不动',
-    lede: '只在按下快捷键时读取屏幕或选中文字，需要识别的截图会发给你选择的 AI，使用统计里不包含截图',
+    lede: '只在你按下快捷键时读取屏幕或选中的文字，需要识别的截图才会发给你选择的 AI，使用统计不包含截图',
     rows: [
       {
         name: '模型',
@@ -980,23 +981,24 @@ export const zh: Content = {
       },
       {
         name: '应用',
-        text: '每种结果都来自一个应用，缺哪一种，描述一下，AI 就会做出来',
+        text: '翻译、表格、公式都是 Snippai 里的应用，缺什么就描述一下，让 AI 做一个',
         link: '/zh/guide/make-apps',
         linkText: '创建应用'
       },
       {
         name: '隐私信息',
-        text: '截图发送前，可以先在本机遮住手机号、邮箱、卡号和密钥',
+        text: '截图发送前，可以先在本机给手机号、邮箱、卡号和密钥打码',
         link: '/zh/guide/capture#隐藏隐私信息',
         linkText: '了解详情'
       },
-      { name: '记录', text: '默认关闭，打开后也只保存在你的设备上，不会上传' },
-      { name: '密钥', text: 'API 密钥由系统的安全存储加密，只留在你的设备上' },
+      { name: '记录', text: '默认关闭，打开后也只保存在本机，不会上传' },
+      { name: '密钥', text: 'API 密钥由系统的安全存储加密，只保存在本机' },
       { name: '账户', text: '可有可无，不登录也能使用全部截图和识别功能' }
     ]
   },
   end: {
-    title: '所截，即所得',
+    slogan: '万物可截，万事有解',
+    title: '轮到你了',
     lede: '装好，按下快捷键，画一个框',
     install: '安装方法'
   },

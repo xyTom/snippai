@@ -7,16 +7,16 @@
 defineProps<{ zh?: boolean }>()
 
 const marks = [
-  { at: 12.5, depth: '40', en: 'Limit for recreational divers', zh: '休闲潜水的极限' },
-  { at: 21, depth: '200', en: 'Sunlight fades. The twilight zone begins', zh: '阳光渐弱，进入暮光带' },
-  { at: 28.5, depth: '332', en: 'Deepest dive on scuba', zh: '水肺潜水的最深纪录' },
-  { at: 36.5, depth: '564', en: 'Deepest recorded emperor penguin', zh: '帝企鹅的下潜纪录' },
-  { at: 46, depth: '1,000', en: 'The last trace of daylight', zh: '最后一丝日光' },
-  { at: 55.5, depth: '2,992', en: 'Cuvier’s beaked whale, on one breath', zh: '柯氏喙鲸，只靠一口气' },
-  { at: 64.5, depth: '3,800', en: 'The Titanic', zh: '泰坦尼克号' },
-  { at: 74, depth: '6,000', en: 'Only the trenches go deeper', zh: '再往下，只剩海沟' },
-  { at: 83.5, depth: '8,336', en: 'Deepest fish ever filmed', zh: '拍到过的最深的鱼' },
-  { at: 93.5, depth: '10,935', en: 'Challenger Deep. The bottom', zh: '挑战者深渊，海底' }
+  { at: 15.5, depth: '40', en: 'Limit for recreational divers', zh: '休闲潜水的极限' },
+  { at: 23.5, depth: '200', en: 'Sunlight fades. The twilight zone begins', zh: '阳光渐弱，进入暮光带' },
+  { at: 31.5, depth: '332', en: 'Deepest dive on scuba', zh: '水肺潜水的最深纪录' },
+  { at: 39.5, depth: '564', en: 'Deepest recorded emperor penguin', zh: '帝企鹅的下潜纪录' },
+  { at: 48, depth: '1,000', en: 'The last trace of daylight', zh: '最后一丝日光' },
+  { at: 57, depth: '2,992', en: 'Cuvier’s beaked whale, on one breath', zh: '柯氏喙鲸，只靠一口气' },
+  { at: 66, depth: '3,800', en: 'The Titanic', zh: '泰坦尼克号' },
+  { at: 75, depth: '6,000', en: 'Only the trenches go deeper', zh: '再往下，只剩海沟' },
+  { at: 84.5, depth: '8,336', en: 'Deepest fish ever filmed', zh: '拍到过的最深的鱼' },
+  { at: 94, depth: '10,935', en: 'Challenger Deep. The bottom', zh: '挑战者深渊，海底' }
 ]
 
 /** A fixed scatter, so the server and the browser draw the same sea. */

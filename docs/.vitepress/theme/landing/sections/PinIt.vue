@@ -21,10 +21,11 @@ function toggle() {
 </script>
 
 <template>
-  <section class="pin t-light" data-nav="light">
+  <section class="pin t-dark">
     <div class="sn-wrap grid">
       <div class="stage">
         <div ref="capture" class="capture" :class="{ gone: pin.on }">
+          <div class="aura" aria-hidden="true" />
           <ShortcutSheet :t="t" />
           <p class="gap" aria-live="polite">{{ pin.on ? t.pin.pinned : '' }}</p>
           <FocusCorners :class="{ gone: pin.on }" />
@@ -43,18 +44,40 @@ function toggle() {
 
 <style scoped>
 .pin {
-  padding-block: clamp(110px, 13vw, 190px) clamp(72px, 8vw, 120px);
+  padding-block: clamp(40px, 4vw, 64px) clamp(110px, 12vw, 180px);
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-  gap: clamp(48px, 8vw, 120px);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 104px);
   align-items: center;
+}
+.sn:lang(zh) .sn-h2 {
+  font-size: clamp(25px, 3.7vw, 54px);
 }
 .capture {
   --sheet: clamp(15px, 1.45vw, 20px);
   position: relative;
   max-width: 560px;
+}
+/* The light around a capture, resting. */
+.aura {
+  position: absolute;
+  inset: -10px;
+  border-radius: 20px;
+  background: conic-gradient(
+    from 300deg, #ffcf5a, #ff4d7d 60deg, #ff8a4c 105deg, #ff5fc0 145deg, #b150ff 190deg, #6e5aff 225deg,
+    #32aaff 275deg, #3edcbe 325deg, #ffcf5a
+  );
+  filter: blur(30px);
+  opacity: 0.8;
+  transition: opacity 400ms ease;
+}
+.capture :deep(.sheet) {
+  position: relative;
+}
+.gone .aura {
+  opacity: 0.22;
 }
 .gone :deep(.sheet) {
   visibility: hidden;

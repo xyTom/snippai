@@ -159,6 +159,12 @@ html:has(.sn) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* Too narrow for whole clauses, which could then leave a comma to start a line. */
+@media (max-width: 379px) {
+  .sn:lang(zh) .panel {
+    word-break: normal;
+  }
+}
 .sn-clause {
   display: inline-block;
   word-break: keep-all;

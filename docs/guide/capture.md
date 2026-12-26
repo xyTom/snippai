@@ -55,7 +55,13 @@ Reading the selected text depends on your system and the app holding the selecti
 
 Press the capture shortcut, then drag over the part of the screen you want, or click a window to select all of it. The window under the pointer is highlighted; a double-click captures it at once. Corner marks show the selection; drag a corner or an edge to resize it, or drag inside it to move it.
 
-The toolbar below the selection draws rectangles, ellipses, straight and freehand lines, arrows, highlights, text, numbered steps and mosaic. The **Spotlight** dims everything except the area you drag over. The toolbar can also undo, start a [long screenshot](#long-screenshot) or a [screen recording](#screen-recording), and save the picture. Apps that can be used during a capture, such as **QR Code**, have a button here as well. Click **Recognize** or press **Enter** to confirm.
+The toolbar below the selection has three groups. Point at a button to see what it does.
+
+- **Mark the capture**: shapes, arrows and lines, brush and highlighter, text, numbered steps, and mosaic. A small triangle in the corner of a button means that there is another tool behind it. Click the button, then choose the tool at the start of its options: the ellipse is with the rectangle, the straight line with the arrow, the highlighter with the brush, and the **Spotlight**, which dims everything except the area you drag over, with the mosaic.
+- **Capture in another way**: a [long screenshot](#long-screenshot) or a [screen recording](#screen-recording). Apps that can be used during a capture, such as **QR Code**, have a button here as well.
+- **Keep the capture**: [pin it to the screen](#pin-to-screen) or save it. **More** has the other choices, such as **Edit**.
+
+Click **Recognize** or press **Enter** to confirm.
 
 To cover private information before you recognize or copy the picture, choose **Mosaic** and click **Hide private info**; see [Hide private information](#hide-private-information).
 
@@ -69,7 +75,7 @@ After you confirm, the capture stays where you selected it, and you never leave 
 - Press **Enter** for the main button at the bottom left, such as **Copy table**. After copying, a card that is not pinned closes by itself.
 - Drag the capture to move it.
 - Click the **pin** to keep the capture and its result on top.
-- Press **Esc** or click **×** to close it.
+- Press **Esc** or click **×** to close it. A pinned capture closes with **Esc** only after you click on it, so that one alone closes and the others stay.
 
 If you click anywhere else during recognition, the capture closes and recognition continues in the background. When the result is ready, a notification appears in the corner of the screen; click **View** to open it. To keep captures open when you click elsewhere, turn off **Settings → General → Close when clicking outside**.
 
@@ -86,10 +92,10 @@ Platform notes:
 
 ## Hide private information
 
-Snippai can find phone numbers, email addresses, ID and bank card numbers, API keys and labeled passwords in a capture and cover them with a mosaic. The image is read on your computer and is not uploaded.
+Snippai can find phone numbers, email addresses, ID and bank card numbers, IP addresses, API keys and labeled passwords in a capture and cover them with a mosaic. The image is read on your computer and is not uploaded.
 
 - **During a capture** — choose **Mosaic** in the toolbar, then click **Hide private info**.
-- **After a capture** — choose **Mosaic** in the [image editor](#edit-a-capture), then click **Hide private info**.
+- **After a capture** — choose **Mosaic** in the [image editor](#edit-a-capture), then click **Hide private info**. Next to the button you see how many places were covered, or that nothing was found.
 - **Before every capture is sent** — turn on **Settings → General → Hide private info before sending**. Private information is then covered before a capture goes to AI or to an app that uses the network, which takes a few seconds each time. A capture that could not be checked is not sent. The picture you copy or save is not changed.
 
 Something can be missed, especially handwriting and very small or slanted text. Check the picture yourself before you send anything important.
@@ -113,7 +119,7 @@ To turn it into a GIF, click **Convert to GIF**. The GIF is saved next to the re
 
 ## Share a region with an MCP client
 
-With **Allow other agents to capture the screen** on in **Settings → General**, the clients you add there can use Snippai. Each client has its own token. A client can do two things:
+With **Allow other agents to capture the screen** on in [**Settings → Advanced**](/guide/settings#advanced), the clients you add there can use Snippai. Each client has its own token. A client can do two things:
 
 - **Capture the whole screen under the pointer** (`capture_screen`), or have it recognized by your selected model (`recognize`). It can do this **at any time and without asking you**; a notification with the client’s name appears each time. Add only clients you trust.
 - **Ask you to select an area** (`capture_region`), as described below. You decide what is shared.
@@ -188,11 +194,11 @@ If Snippai says that the image is too large to export, crop it or cut out a sect
 
 A screenshot you copy or save gets a frame with the Snippai mark, in one of three styles: **Viewfinder**, **Film** or **Strip**. This applies to the image that is [copied automatically](#clipboard) after each capture, to **Capture only** and **Save** on the capture toolbar, to copying and saving in the [image editor](#edit-a-capture), and to **Copy screenshot** in your records. Copying and saving can each be turned off in [**Settings → Frame**](/guide/settings#frame).
 
-A card in the corner of the screen shows the result for a few seconds. For automatic copies, it appears only if you have not seen it since Snippai started.
+A card in the corner of the screen shows the result for a few seconds, and longer the first time. If the result of the capture is open, the card waits until you close it. For automatic copies, it appears only if you have not seen it since Snippai started.
 
 - Choose another style. It is used for this picture and for the next ones.
 - Click **Remove frame** to get the original picture back, this time only.
-- Then click **Always leave it off** to turn the frame off. Turn it on again in [**Settings → Frame**](/guide/settings#frame).
+- Click **Change in Settings** to open [**Settings → Frame**](/guide/settings#frame), where you can choose the default style or turn the frame off.
 
 The frame is placed around the picture and covers none of it. Recognition, records and pinned captures always use the original picture, and very small pictures get no frame.
 
@@ -206,6 +212,7 @@ The frame is placed around the picture and covers none of it. Recognition, recor
 
 Click the **pin** on a result card, or press **Ctrl/⌘ + Shift + P**, to keep the capture and its result on top of other windows. Clicking elsewhere doesn't close it, and new captures don't affect it. Use it to refer to an error message, a design, or figures while you work.
 
+- During a capture, click the **pin** in the toolbar to keep the picture alone, without recognizing it. It stays right where you captured it.
 - In the main window, you can also choose **Pin to screen** for the capture in a record.
 - There is no limit to the number of pinned captures.
 - Press **Ctrl/⌘ + Shift + H** to hide all pinned captures, and press it again to show them.

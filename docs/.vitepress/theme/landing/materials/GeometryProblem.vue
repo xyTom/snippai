@@ -1,7 +1,7 @@
 <template>
   <div class="paper" lang="en" aria-hidden="true">
     <div class="q" data-snip="geometry">
-      <p><b>7.</b> AB is a diameter of the circle with centre O, and ∠CAB = 32°. Find ∠ABC.</p>
+      <p><b>7.</b> AB is a diameter of the circle with center O, and ∠CAB = 32°. Find ∠ABC.</p>
       <svg viewBox="36 0 226 206" fill="none" stroke="#2a1a10" stroke-width="1.7" stroke-linejoin="round">
         <circle cx="150" cy="108" r="88" />
         <path d="M62 108h176L188.6 28.9z" />
