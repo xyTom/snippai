@@ -2,6 +2,7 @@
 import { withBase } from 'vitepress'
 import type { Content } from '../content'
 import FocusCorners from '../parts/FocusCorners.vue'
+import LogoMark from '../parts/LogoMark.vue'
 import Say from '../parts/Say.vue'
 
 /** The question everyone asks, answered without a fight. */
@@ -21,7 +22,7 @@ defineProps<{ t: Content }>()
         <div class="row top" role="row">
           <span role="cell" />
           <span role="columnheader">{{ t.versus.chat }}</span>
-          <span role="columnheader" class="us"><img :src="withBase('/logo.png')" alt="" width="26" height="26" />Snippai</span>
+          <span role="columnheader" class="us"><LogoMark :size="24" />Snippai</span>
         </div>
         <div v-for="row in t.versus.rows" :key="row.name" class="row" role="row">
           <span role="rowheader">{{ row.name }}</span>
@@ -39,6 +40,9 @@ defineProps<{ t: Content }>()
 </template>
 
 <style scoped>
+.sn-lede {
+  text-wrap: balance;
+}
 .versus {
   padding-block: clamp(84px, 9vw, 140px) clamp(72px, 7vw, 108px);
 }

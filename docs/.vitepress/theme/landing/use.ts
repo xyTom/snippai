@@ -72,7 +72,8 @@ export function useIsApple() {
   return apple
 }
 
-export type System = 'macOS' | 'Windows' | 'Linux'
+export const SYSTEMS = ['macOS', 'Windows', 'Linux'] as const
+export type System = (typeof SYSTEMS)[number]
 
 /** The visitor's desktop system, or null when unknown or on a phone. */
 export function useSystem() {

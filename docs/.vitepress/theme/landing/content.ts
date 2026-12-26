@@ -23,10 +23,11 @@ export interface AppText {
   secondary?: string
 }
 
+/** The marking tools, in the app's order. Those that are alike share a button. */
 export const TOOLS = [
-  'rectangle', 'ellipse', 'line', 'arrow', 'brush', 'highlighter', 'text', 'counter', 'spotlight', 'mosaic'
+  ['rectangle', 'ellipse'], ['arrow', 'line'], ['brush', 'highlighter'], ['text'], ['counter'], ['mosaic', 'spotlight']
 ] as const
-export type Tool = (typeof TOOLS)[number]
+export type Tool = (typeof TOOLS)[number][number]
 
 export type SnipId = 'menu' | 'formula' | 'code' | 'table' | 'geometry' | 'error' | 'headline'
 
@@ -45,7 +46,16 @@ export interface Content {
     close: string
     nothing: string
   }
-  hero: { title: string; lede: string; ask: string; askTouch: string; downloadFor: string; download: string; versus: string; systems: string; region: string }
+  /** The frame rests around the word in brackets. */
+  hero: {
+    title: string
+    lede: string
+    download: string
+    downloadFor: string
+    /** Under the button: `free`, then the systems it does not name, or all of them. */
+    note: { free: string; also: string; all: string }
+    region: string
+  }
   objects: Record<Exclude<SnipId, 'headline'>, string>
   snips: Record<SnipId, Result[]>
   tools: {
@@ -57,8 +67,12 @@ export interface Content {
     names: Record<Tool, string>
     undo: string
     clear: string
+    qr: string
     long: string
     record: string
+    pin: string
+    save: string
+    more: string
     recognize: string
     /** What the text tool writes. */
     note: string
@@ -194,14 +208,11 @@ export const en: Content = {
     nothing: 'Nothing was recognized.'
   },
   hero: {
-    title: 'A screenshot tool\nwith answers built in.',
-    lede: 'Mark up, record and pin as you always have. When you need a translation, a table or an explanation, it appears beside the capture.',
-    ask: 'Try it: drag over anything here.',
-    askTouch: 'Try it: tap anything here.',
-    download: 'Download',
-    downloadFor: 'Download for {os}',
-    versus: 'How is this different from ChatGPT?',
-    systems: 'macOS, Windows and Linux',
+    title: 'A screenshot tool,\n[with answers built in.]',
+    lede: 'Anything on your screen, ready to use in one snip.',
+    download: 'Free download',
+    downloadFor: 'Free download for {os}',
+    note: { free: 'Free to use', also: 'Also for', all: 'For' },
     region: 'Live demo. Drag over a document, or press Enter on one, to capture it.'
   },
   objects: {
@@ -296,7 +307,7 @@ export const en: Content = {
       },
       { app: 'text', body: { kind: 'text', text: ERROR } }
     ],
-    headline: [{ app: 'text', body: { kind: 'text', text: 'A screenshot tool with answers built in.' } }]
+    headline: [{ app: 'text', body: { kind: 'text', text: 'A screenshot tool, with answers built in.' } }]
   },
   tools: {
     title: 'Most screenshots\ndon’t need AI.',
@@ -318,8 +329,12 @@ export const en: Content = {
     },
     undo: 'Undo',
     clear: 'Clear',
+    qr: 'QR code',
     long: 'Long screenshot',
     record: 'Record screen',
+    pin: 'Pin to screen',
+    save: 'Save',
+    more: 'More',
     recognize: 'Recognize',
     note: 'I ordered one',
     hide: 'Hide private info',
@@ -636,14 +651,11 @@ export const zh: Content = {
     nothing: '没有识别到内容'
   },
   hero: {
-    title: '自带答案的截图工具',
-    lede: '标注、录屏、长截图样样都有，需要译文、表格或解答时，结果就在截图旁边',
-    ask: '试一下：在这里随便拖一个框',
-    askTouch: '试一下：点一下这里的任意一样东西',
-    download: '下载',
-    downloadFor: '下载 {os} 版',
-    versus: '和 ChatGPT 有什么区别？',
-    systems: 'macOS、Windows、Linux',
+    title: '截图，[自带答案]',
+    lede: '屏幕上的任何内容，框一下就能用',
+    download: '免费下载',
+    downloadFor: '免费下载 {os} 版',
+    note: { free: '免费使用', also: '也支持', all: '支持' },
     region: '可操作的演示：拖动框选一份材料，或在材料上按回车键截取'
   },
   objects: {
@@ -735,11 +747,11 @@ export const zh: Content = {
       },
       { app: 'text', body: { kind: 'text', text: ERROR } }
     ],
-    headline: [{ app: 'text', body: { kind: 'text', text: '自带答案的截图工具' } }]
+    headline: [{ app: 'text', body: { kind: 'text', text: '截图，自带答案' } }]
   },
   tools: {
     title: '大多数截图，用不上 AI',
-    lede: 'Snippai 首先是一款好用的截图工具，画箭头、标序号、打码都不用 AI，也不用登录',
+    lede: '画箭头、标序号、打码，不用 AI，也不用登录',
     hint: '选一个工具，直接在图上画',
     hintTouch: '点一个工具，看看它的效果',
     toolbar: '截图工具',
@@ -757,8 +769,12 @@ export const zh: Content = {
     },
     undo: '撤销',
     clear: '清除',
+    qr: '二维码',
     long: '长截图',
     record: '录屏',
+    pin: '固定到屏幕',
+    save: '保存',
+    more: '更多',
     recognize: '识别',
     note: '我只买了一盏',
     hide: '自动打码',
@@ -771,7 +787,7 @@ export const zh: Content = {
       },
       {
         icon: 'copy',
-        name: '只要图片，就只给图片',
+        name: '只想截图，就不碰 AI',
         text: '选“仅截图”，图片直接进剪贴板，不发给 AI'
       },
       {
@@ -801,20 +817,20 @@ export const zh: Content = {
     }
   },
   see: {
-    title: '需要答案时，按一下回车',
-    lede: 'Snippai 会认出你截的内容，给出能直接用的结果，再按一次回车就能复制',
-    from: '你看到的',
-    to: '你得到的',
+    title: '想知道答案，按回车',
+    lede: '自动认出你截的是什么，再按一次回车就能复制',
+    from: '截到',
+    to: '得到',
     rows: [
-      { app: 'formula', from: '一个公式', to: 'LaTeX' },
-      { app: 'table', from: '一张表格', to: 'Excel 文件' },
-      { app: 'translate', from: '一份法语菜单', to: '中文译文' },
-      { app: 'answer', from: '一道难题', to: '解题过程' },
+      { app: 'formula', from: '公式', to: 'LaTeX' },
+      { app: 'table', from: '表格', to: 'Excel 文件' },
+      { app: 'translate', from: '法语菜单', to: '中文译文' },
+      { app: 'answer', from: '不会的题', to: '解题过程' },
       { app: 'code', from: '视频里的代码', to: '能粘贴的代码' },
-      { app: 'calendar', from: '一张海报', to: '日历日程' },
-      { app: 'color', from: '一份设计稿', to: '配色方案' },
-      { app: 'qr', from: '一个二维码', to: '里面的链接' },
-      { app: 'text', from: '禁止复制的页面', to: '纯文本' }
+      { app: 'calendar', from: '海报', to: '日程' },
+      { app: 'color', from: '设计稿', to: '配色方案' },
+      { app: 'qr', from: '二维码', to: '里面的链接' },
+      { app: 'text', from: '不让复制的网页', to: '纯文本' }
     ]
   },
   one: {
@@ -871,7 +887,7 @@ export const zh: Content = {
   },
   long: {
     title: '继续往下滑',
-    lede: '滚动页面就能截长图，Snippai 会自动拼成一整张',
+    lede: '滚动页面，自动拼成一张长图',
     ready: '滚动页面，开始截取',
     capturing: '正在截取',
     scrolling: '正在自动滚动',
@@ -884,7 +900,7 @@ export const zh: Content = {
   },
   rec: {
     title: '会动的，就录下来',
-    lede: '区域、窗口或整个屏幕都能录，也能录入麦克风的声音，60 秒以内的录屏还能转成 GIF',
+    lede: '区域、窗口、全屏都能录，60 秒以内还能转成 GIF',
     picture: '循环播放的海上日落',
     start: '开始录制',
     pause: '暂停',
@@ -923,8 +939,8 @@ export const zh: Content = {
     ]
   },
   pin: {
-    title: '钉住它，它就不走了',
-    lede: '截图可以一直浮在其他窗口上面，方便边看边做，试试固定这一张',
+    title: '钉在眼前，随时能看',
+    lede: '截图一直浮在最前面，边看边做，试试固定这一张',
     sheet: '快捷键',
     pinned: '已固定，接着往下看',
     keys: [
@@ -937,8 +953,8 @@ export const zh: Content = {
   },
   versus: {
     title: '直接把截图拖进 ChatGPT\u00a0不行吗？',
-    lede: '偶尔问一张图，用它就够了，Snippai 适合每天都要截图的人',
-    chat: '在聊天窗口里',
+    lede: '偶尔问一张图，用它就够了，天天要截图，用 Snippai 更顺手',
+    chat: '聊天窗口',
     rows: [
       {
         name: '能截什么',
@@ -947,7 +963,7 @@ export const zh: Content = {
       },
       {
         name: '结果在哪',
-        chat: '在对话里，要自己搬回来',
+        chat: '在对话里，要自己复制回来',
         snippai: '就在截图旁边，可复制、存 Excel、加日历、替换原文'
       },
       {
@@ -971,7 +987,7 @@ export const zh: Content = {
   },
   yours: {
     title: '你不按，它不动',
-    lede: '只在你按下快捷键时读取屏幕或选中的文字，需要识别的截图才会发给你选择的 AI，使用统计不包含截图',
+    lede: '按下快捷键，才读取屏幕或选中的文字，需要识别，才发给你选的 AI，使用统计里没有截图',
     rows: [
       {
         name: '模型',
@@ -993,13 +1009,13 @@ export const zh: Content = {
       },
       { name: '记录', text: '默认关闭，打开后也只保存在本机，不会上传' },
       { name: '密钥', text: 'API 密钥由系统的安全存储加密，只保存在本机' },
-      { name: '账户', text: '可有可无，不登录也能使用全部截图和识别功能' }
+      { name: '账户', text: '不登录，也能用全部截图和识别功能' }
     ]
   },
   end: {
     slogan: '万物可截，万事有解',
-    title: '轮到你了',
-    lede: '装好，按下快捷键，画一个框',
+    title: '换你试试',
+    lede: '装好，按下快捷键，框一下',
     install: '安装方法'
   },
   footer: {

@@ -21,7 +21,7 @@ function toggle() {
 </script>
 
 <template>
-  <section class="pin t-dark">
+  <section id="pin" class="pin t-dark">
     <div class="sn-wrap grid">
       <div class="stage">
         <div ref="capture" class="capture" :class="{ gone: pin.on }">

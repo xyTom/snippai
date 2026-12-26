@@ -3,8 +3,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import type { Content, SnipId } from '../content'
 import { clamp, easeInOut, reducedMotion, tween, useInView, wait } from '../use'
 import DownloadButton from '../parts/DownloadButton.vue'
+import DownloadNote from '../parts/DownloadNote.vue'
 import ResultCard from '../parts/ResultCard.vue'
-import Icon from '../parts/Icon.vue'
+import FocusCorners from '../parts/FocusCorners.vue'
 import SnipFrame from '../parts/SnipFrame.vue'
 import ErrorDialog from '../materials/ErrorDialog.vue'
 import FrenchMenu from '../materials/FrenchMenu.vue'
@@ -12,12 +13,12 @@ import GeometryProblem from '../materials/GeometryProblem.vue'
 import PausedVideo from '../materials/PausedVideo.vue'
 import PlanetTable from '../materials/PlanetTable.vue'
 import TextbookPage from '../materials/TextbookPage.vue'
-import Say from '../parts/Say.vue'
 
 /**
  * The hero is a screen in capture mode, with a row of things worth capturing.
- * A ghost pointer snips one after another until the visitor takes over; from
- * then on it is theirs.
+ * One golden frame does all the showing: it starts around the word for it in
+ * the headline, then goes from one thing to the next. A visitor can take over
+ * at any time, and drag a frame of their own.
  */
 const props = defineProps<{ t: Content }>()
 
@@ -30,7 +31,7 @@ const objects = [
   { id: 'table', is: PlanetTable, x: 1262, y: 0, glow: '108 92 255' },
   { id: 'geometry', is: GeometryProblem, x: 1262, y: 312, glow: '217 70 232' }
 ] as const
-const ORDER: SnipId[] = ['formula', 'menu', 'code', 'geometry', 'table', 'error']
+const ORDER: SnipId[] = ['menu', 'table', 'code', 'geometry', 'formula', 'error']
 const MARGIN = 6
 /** The result card's width, and its distance from the box. */
 const CARD = 392
@@ -40,21 +41,26 @@ const DESK = 1662
 const hero = ref<HTMLElement | null>(null)
 const desk = ref<HTMLElement | null>(null)
 const heading = ref<HTMLElement | null>(null)
+const home = ref<HTMLElement | null>(null)
 const head = ref<HTMLElement | null>(null)
 const card = ref<HTMLElement | null>(null)
 const inView = useInView(hero, { threshold: 0.2 })
 
-type Phase = 'idle' | 'dragging' | 'analyzing' | 'done' | 'nothing'
-const phase = ref<Phase>('idle')
+/** Around its word, on the way, or drawn by the visitor; then what comes of it. */
+type Phase = 'rest' | 'moving' | 'dragging' | 'analyzing' | 'done' | 'nothing'
+const phase = ref<Phase>('rest')
 const box = reactive({ x: 0, y: 0, w: 0, h: 0 })
-const ghost = reactive({ x: 0, y: 0, on: false })
 const place = reactive({ x: 0, y: 0, ready: false })
 const current = ref<SnipId | null>(null)
 const mode = ref(0)
 const pan = ref(0)
+/** Whether the frame has found its word. */
+const ready = ref(false)
 /** Desk scale. The stylesheet's 0.86 stands in until the window is measured. */
 const scale = ref<number | null>(null)
 
+/** The headline, with the word that the frame rests around. */
+const title = computed(() => props.t.hero.title.split(/[[\]]/))
 const results = computed(() => (current.value ? props.t.snips[current.value] : null))
 const boxStyle = computed(() => ({
   transform: `translate(${box.x}px, ${box.y}px)`,
@@ -100,20 +106,57 @@ function targetRect(id: SnipId) {
   }
 }
 
-/** Slides the desk so that `id`, and its card beside it, fit a narrow window. */
-async function bringIntoView(id: SnipId, now = false) {
-  const el = targetEl(id)?.closest<HTMLElement>('.object')
-  if (!el || !hero.value || id === 'headline') return
-  const width = hero.value.clientWidth
-  if (width >= 1240) return void (pan.value = 0)
+/** How far the desk has to slide for `id`, and its card beside it, to fit a narrow window. */
+function slideFor(rect: { x: number; w: number }) {
+  const width = hero.value!.clientWidth
+  if (width >= 1240) return -pan.value
+  const beside = width < 760 ? 0 : CARD + GAP
+  return Math.round((width - beside) / 2 - (rect.x + rect.w / 2))
+}
+
+/** Around the word in the headline. */
+function restRect() {
+  const origin = hero.value?.getBoundingClientRect()
+  const rect = home.value?.getBoundingClientRect()
+  if (!origin || !rect) return null
+  return { x: rect.left - origin.left, y: rect.top - origin.top, w: rect.width, h: rect.height }
+}
+
+/** Takes the frame from where it is to `to`. */
+async function glide(to: { x: number; y: number; w: number; h: number }, ms: number, alive: () => boolean) {
+  const from = { ...box }
+  await tween(reducedMotion() ? 0 : ms, (t) => {
+    const e = easeInOut(t)
+    Object.assign(box, {
+      x: from.x + (to.x - from.x) * e,
+      y: from.y + (to.y - from.y) * e,
+      w: from.w + (to.w - from.w) * e,
+      h: from.h + (to.h - from.h) * e
+    })
+  }, alive)
+}
+
+/** Takes the frame to `id`, while the desk slides if it has to. */
+async function reach(id: SnipId, ms: number, alive: () => boolean) {
   const rect = targetRect(id)
   if (!rect) return
-  const beside = width < 760 ? 0 : CARD + GAP
-  const next = Math.round(pan.value + (width - beside) / 2 - (rect.x + rect.w / 2))
-  if (Math.abs(next - pan.value) < 2) return
-  pan.value = next
-  if (now) await nextTick()
-  else await wait(reducedMotion() ? 0 : 720)
+  current.value = null
+  phase.value = 'moving'
+  const by = id === 'headline' ? 0 : slideFor(rect)
+  pan.value += by
+  await glide({ ...rect, x: rect.x + by }, by ? Math.max(ms, 760) : ms, alive)
+  if (alive()) Object.assign(box, targetRect(id))
+}
+
+/** Takes the frame back to its word. */
+async function goHome(ms: number, alive: () => boolean) {
+  const rect = restRect()
+  if (!rect) return
+  current.value = null
+  place.ready = false
+  phase.value = 'moving'
+  await glide(rect, ms, alive)
+  if (alive()) phase.value = 'rest'
 }
 
 /** Puts the card beside the box, like the app does: right, left, below, above. */
@@ -174,58 +217,30 @@ async function analyze(id: SnipId | null, alive: () => boolean) {
   if (alive()) phase.value = 'done'
 }
 
-function clear() {
-  phase.value = 'idle'
-  current.value = null
-  ghost.on = false
-  place.ready = false
-}
-
-/* The ghost ------------------------------------------------------------- */
+/* By itself ------------------------------------------------------------- */
 
 async function autoplay() {
   const me = ++run
   const alive = () => me === run
-  clear()
   if (reducedMotion()) {
-    const rect = targetRect('formula')
-    if (!rect) return
-    await bringIntoView('formula')
-    Object.assign(box, targetRect('formula'))
-    current.value = 'formula'
+    ready.value = true
+    await reach(ORDER[0], 0, alive)
+    current.value = ORDER[0]
     phase.value = 'done'
     return
   }
-  await wait(900)
+  await goHome(ready.value ? 700 : 0, alive)
+  ready.value = true
   for (let n = 0; alive(); n = (n + 1) % ORDER.length) {
+    if (!n) await wait(1500)
     while (alive() && (!inView.value || document.hidden)) await wait(300)
     if (!alive()) return
-    const id = ORDER[n]
-    await bringIntoView(id)
-    const rect = targetRect(id)
-    if (!alive() || !rect) return
-    const from = ghost.on ? { x: ghost.x, y: ghost.y } : { x: rect.x - 90, y: rect.y - 120 }
-    ghost.on = true
-    await tween(620, (t) => {
-      const e = easeInOut(t)
-      ghost.x = from.x + (rect.x - from.x) * e
-      ghost.y = from.y + (rect.y - from.y) * e
-    }, alive)
+    await reach(ORDER[n], 900, alive)
     if (!alive()) return
-    phase.value = 'dragging'
-    await tween(760, (t) => {
-      const e = easeInOut(t)
-      Object.assign(box, { x: rect.x, y: rect.y, w: rect.w * e, h: rect.h * clamp(e * 1.08, 0, 1) })
-      ghost.x = box.x + box.w
-      ghost.y = box.y + box.h
-    }, alive)
+    await analyze(ORDER[n], alive)
+    for (let held = 0; alive() && held < 4200; held += 200) await wait(200)
     if (!alive()) return
-    ghost.on = false
-    await analyze(id, alive)
-    for (let held = 0; alive() && held < 4600; held += 200) await wait(200)
-    if (!alive()) return
-    clear()
-    await wait(420)
+    if (n === ORDER.length - 1) await goHome(900, alive)
   }
 }
 
@@ -236,11 +251,6 @@ let start: { x: number; y: number } | null = null
 function takeOver() {
   clearTimeout(idleTimer)
   run++
-}
-
-function rest() {
-  clearTimeout(idleTimer)
-  idleTimer = setTimeout(autoplay, 9000)
 }
 
 function point(event: PointerEvent) {
@@ -257,21 +267,24 @@ function down(event: PointerEvent) {
   if (event.pointerType === 'touch') return
   event.preventDefault()
   takeOver()
-  clear()
   hero.value!.setPointerCapture(event.pointerId)
-  Object.assign(box, { ...start, w: 0, h: 0 })
 }
 
 function move(event: PointerEvent) {
-  if (!start || event.pointerType === 'touch') return
+  if (event.pointerType === 'touch') return
   const { x, y } = point(event)
+  // What is under the pointer is lit.
+  hero.value!.style.setProperty('--px', `${x}px`)
+  hero.value!.style.setProperty('--py', `${y}px`)
+  if (!start || Math.hypot(x - start.x, y - start.y) < 6) return
+  current.value = null
+  phase.value = 'dragging'
   Object.assign(box, {
     x: Math.min(x, start.x),
     y: Math.min(y, start.y),
     w: Math.abs(x - start.x),
     h: Math.abs(y - start.y)
   })
-  if (box.w > 6 || box.h > 6) phase.value = 'dragging'
 }
 
 const IDS: SnipId[] = [...ORDER, 'headline']
@@ -288,9 +301,7 @@ function up(event: PointerEvent) {
     const under = (event.pointerType === 'touch' ? document.elementFromPoint(event.clientX, event.clientY) : null) ??
       document.elementsFromPoint(event.clientX, event.clientY).find((el) => el.closest('.object'))
     const id = under?.closest<HTMLElement>('.object')?.dataset.id as SnipId | undefined
-    if (id) return void snap(id)
-    clear()
-    return rest()
+    return id ? void snap(id) : close()
   }
   let best: SnipId | null = null
   let score = 0.3
@@ -316,23 +327,16 @@ async function snap(id: SnipId) {
   takeOver()
   const me = run
   const alive = () => me === run
-  clear()
-  await bringIntoView(id)
-  const rect = targetRect(id)
-  if (!rect || !alive()) return
-  phase.value = 'dragging'
-  await tween(reducedMotion() ? 0 : 300, (t) => {
-    const e = easeInOut(t)
-    const inset = 26 * (1 - e)
-    Object.assign(box, { x: rect.x + inset, y: rect.y + inset, w: rect.w - inset * 2, h: rect.h - inset * 2 })
-  }, alive)
+  await reach(id, 420, alive)
   if (alive()) analyze(id, alive)
 }
 
 function close() {
   takeOver()
-  clear()
-  rest()
+  const me = run
+  goHome(520, () => me === run)
+  clearTimeout(idleTimer)
+  idleTimer = setTimeout(autoplay, 9000)
 }
 
 function choose(index: number) {
@@ -341,14 +345,15 @@ function choose(index: number) {
 }
 
 function escape(event: KeyboardEvent) {
-  if (event.key === 'Escape' && phase.value !== 'idle' && inView.value) close()
+  if (event.key === 'Escape' && phase.value !== 'rest' && inView.value) close()
 }
 
+/** Back around what it was around, after everything has moved. */
 function resized() {
-  if (!current.value || phase.value === 'dragging') return
-  const rect = targetRect(current.value)
+  if (phase.value === 'dragging') return
+  const rect = current.value ? targetRect(current.value) : phase.value === 'rest' ? restRect() : null
   if (rect) Object.assign(box, rect)
-  placeCard()
+  if (current.value) placeCard()
 }
 
 let width = 0
@@ -361,20 +366,18 @@ async function onResize() {
   if (window.innerWidth === width) return
   const id = current.value
   measure()
-  if (!id) {
-    pan.value = 0
-    // The ghost was on its way to where something used to be.
-    if (!start && phase.value === 'dragging') autoplay()
-    return
-  }
   // Measured at rest: the desk slides to its new place without a transition.
   const surface = desk.value!
   surface.style.transition = 'none'
   await nextTick()
-  await bringIntoView(id, true)
+  const rect = id && id !== 'headline' && targetRect(id)
+  pan.value = rect ? pan.value + slideFor(rect) : 0
+  await nextTick()
   resized()
   void surface.offsetWidth
   surface.style.transition = ''
+  // It was on its way to where something used to be.
+  if (!start && phase.value === 'moving') autoplay()
 }
 
 onMounted(() => {
@@ -395,6 +398,7 @@ onBeforeUnmount(() => {
   <section
     ref="hero"
     class="hero t-dark"
+    data-nav="quiet"
     :data-phase="phase"
     :style="scale ? { '--s': scale } : undefined"
     @pointerdown="down"
@@ -419,35 +423,23 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- The dimmed screen, with a hole where the box is. -->
-    <div class="screen" :class="{ open: phase !== 'idle' }">
+    <!-- The dimmed screen, with a hole where the frame is, and light around the pointer. -->
+    <div class="screen" :class="{ open: phase !== 'rest' }">
       <div class="hole" :style="boxStyle" />
     </div>
 
     <div ref="head" class="sn-wrap head">
-      <h1 ref="heading" class="sn-h1"><Say :text="t.hero.title" /></h1>
+      <h1 ref="heading" class="sn-h1">{{ title[0] }}<span class="word">{{ title[1] }}<i ref="home" class="home"><FocusCorners /></i></span>{{ title[2] }}</h1>
       <div class="side">
-        <p class="sn-lede"><Say :text="t.hero.lede" /></p>
-        <div class="cta">
-          <DownloadButton :t="t" />
-          <a class="sn-link" href="#versus">{{ t.hero.versus }}</a>
-        </div>
+        <p class="sn-lede">{{ t.hero.lede }}</p>
+        <DownloadButton :t="t" />
+        <DownloadNote :t="t" />
       </div>
-      <p class="ask">
-        <Icon name="crop" />
-        <span class="mouse">{{ t.hero.ask }}</span>
-        <span class="touch">{{ t.hero.askTouch }}</span>
-      </p>
     </div>
 
-    <div v-show="phase !== 'idle'" class="box" :style="boxStyle">
-      <SnipFrame :glow="phase === 'analyzing'" :size="`${Math.round(box.w)} × ${Math.round(box.h)}`" />
+    <div v-show="ready || phase !== 'rest'" class="box" :style="boxStyle">
+      <SnipFrame :glow="phase === 'analyzing'" :size="phase === 'dragging' ? `${Math.round(box.w)} × ${Math.round(box.h)}` : undefined" />
     </div>
-
-    <svg v-show="ghost.on" class="ghost" viewBox="0 0 32 32" :style="{ transform: `translate(${ghost.x}px, ${ghost.y}px)` }" aria-hidden="true">
-      <path d="M16 3v26M3 16h26" stroke="#0b1830" stroke-width="4" stroke-opacity=".5" stroke-linecap="round" />
-      <path d="M16 3v26M3 16h26" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
-    </svg>
 
     <div
       v-if="phase === 'analyzing' || phase === 'done' || phase === 'nothing'"
@@ -467,10 +459,18 @@ onBeforeUnmount(() => {
   </section>
 </template>
 
+<style>
+@property --lit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+</style>
+
 <style scoped>
 .hero {
   --s: 0.86;
-  --top: clamp(400px, 48svh, 540px);
+  --top: clamp(340px, 44.5svh, 520px);
   position: relative;
   overflow: hidden;
   height: max(min(100svh, 1100px), calc(var(--top) + 560px * var(--s)));
@@ -478,61 +478,58 @@ onBeforeUnmount(() => {
   user-select: none;
   -webkit-user-select: none;
 }
+/* The headline, and across from it what to do about it. */
 .head {
   position: absolute;
-  inset: clamp(96px, 13.5svh, 156px) 0 auto;
+  inset: clamp(92px, 13svh, 150px) 0 auto;
   z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr clamp(290px, 29vw, 372px);
-  grid-template-rows: 1fr auto;
-  column-gap: 48px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
   pointer-events: none;
 }
 .head a {
   pointer-events: auto;
 }
 .head h1 {
-  align-self: end;
-  justify-self: start;
-  font-size: clamp(42px, 5.1vw, 82px);
+  font-size: clamp(42px, 5.6vw, 88px);
+  /* Room for the frame between the lines. */
+  line-height: 1.12;
 }
 .sn:lang(zh) .head h1 {
-  font-size: clamp(44px, 6vw, 90px);
+  font-size: clamp(76px, 8.1vw, 118px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.word {
+  position: relative;
+  display: inline-block;
+}
+/* Where the frame belongs, and faint corners in its place while it is away. In
+   English it keeps clear of the line above: no letter goes below its own line. */
+.home {
+  --signal: #33456b;
+  position: absolute;
+  inset: 0.14em 0 0.12em;
+}
+.sn:lang(zh) .home {
+  inset: 0;
 }
 .side {
-  grid-area: 1 / 2 / span 2;
-  align-self: end;
+  flex: none;
+  max-width: 330px;
+  padding-bottom: 10px;
 }
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 22px;
-  margin-top: 22px;
+.side .sn-lede {
+  margin-bottom: 20px;
+  color: var(--ink);
+  text-wrap: balance;
 }
-.ask {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: clamp(18px, 3.4svh, 34px) 0 0;
-  font-size: 16px;
-  font-weight: 500;
-}
-.ask svg {
-  width: 17px;
-  height: 17px;
-  color: var(--signal);
-}
-.touch {
-  display: none;
-}
-@media (hover: none) {
-  .touch {
-    display: inline;
-  }
-  .mouse {
-    display: none;
-  }
+/* On one line. */
+.sn:lang(zh) .side .sn-lede {
+  font-size: 19px;
+  white-space: nowrap;
 }
 .desk {
   position: absolute;
@@ -560,7 +557,7 @@ onBeforeUnmount(() => {
 }
 /* The window under the pointer, which one click would take. */
 @media (hover: hover) {
-  .hero[data-phase='idle'] .thing::after {
+  .thing::after {
     content: '';
     position: absolute;
     inset: -7px;
@@ -569,8 +566,8 @@ onBeforeUnmount(() => {
     opacity: 0;
     transition: opacity 140ms ease;
   }
-  .hero[data-phase='idle'] .object:hover .thing::after {
-    opacity: 1;
+  .hero:is([data-phase='rest'], [data-phase='moving']) .object:hover .thing::after {
+    opacity: 0.9;
   }
 }
 @keyframes arrive {
@@ -585,6 +582,13 @@ onBeforeUnmount(() => {
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  mask: radial-gradient(circle 340px at var(--px, 50%) var(--py, 50%), rgb(0 0 0 / calc(1 - var(--lit) * 0.72)), #000);
+  transition: --lit 320ms ease;
+}
+@media (hover: hover) {
+  .hero:hover .screen {
+    --lit: 1;
+  }
 }
 .hole {
   position: absolute;
@@ -598,7 +602,6 @@ onBeforeUnmount(() => {
   height: 0 !important;
 }
 .box,
-.ghost,
 .result {
   position: absolute;
   left: 0;
@@ -606,12 +609,6 @@ onBeforeUnmount(() => {
   z-index: 3;
 }
 .box {
-  pointer-events: none;
-}
-.ghost {
-  width: 32px;
-  height: 32px;
-  margin: -16px;
   pointer-events: none;
 }
 .result {
@@ -628,21 +625,21 @@ onBeforeUnmount(() => {
   .hero {
     height: auto;
     min-height: 0;
-    max-height: none;
     padding-bottom: 640px;
   }
   .head {
     position: relative;
     inset: auto;
-    grid-template: auto / 1fr;
-    row-gap: 22px;
-    padding-top: 118px;
+    flex-direction: column;
+    align-items: start;
+    padding-top: 112px;
   }
   .side {
-    grid-area: auto;
+    max-width: none;
+    padding-bottom: 0;
   }
-  .ask {
-    margin-top: 4px;
+  .sn:lang(zh) .head h1 {
+    font-size: clamp(40px, 12.2vw, 124px);
   }
   .desk {
     top: auto;
@@ -651,14 +648,15 @@ onBeforeUnmount(() => {
 }
 @media (max-width: 639px) {
   .hero {
-    padding-bottom: 610px;
+    padding-bottom: 600px;
+  }
+  .head {
+    gap: 18px;
+    padding-top: 100px;
   }
   /* The longer line of the English headline fits a phone on one line. */
   .head h1:not(:lang(zh)) {
     font-size: clamp(28px, 9.2vw, 44px);
-  }
-  .sn:lang(zh) .head h1 {
-    font-size: clamp(28px, 9.5vw, 46px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
