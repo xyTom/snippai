@@ -9,7 +9,9 @@ export default defineConfig({
   title: 'Snippai',
   description: 'A screenshot tool with answers built in',
   head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['link', { rel: 'icon', type: 'image/png', href: '/logo.png' }],
+    ['link', { rel: 'apple-touch-icon', href: '/logo.png' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Snippai' }],
     ['meta', { property: 'og:image', content: `${site}/og.jpg` }],
@@ -27,7 +29,7 @@ export default defineConfig({
   },
 
   themeConfig: {
-    logo: '/logo.png',
+    logo: { light: '/logo-light.svg', dark: '/logo-dark.svg', alt: '' },
     socialLinks: [{ icon: 'github', link: repo }],
     search: {
       provider: 'local',

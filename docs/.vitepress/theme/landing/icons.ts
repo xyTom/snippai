@@ -22,8 +22,6 @@ export const icons = {
     '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   pin:
     '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
-  long:
-    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M21 9H3"/><path d="M21 15H3"/>',
   record:
     '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
   mic:
@@ -70,7 +68,9 @@ export const icons = {
     '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
   highlighter:
     '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
-  // The app's own, where Lucide has none.
+  // The app's own (src/renderer/marks/icons.ts), where Lucide has none.
+  long:
+    '<path d="M3 10V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5"/><path d="M3 14v1M21 14v1M3 19a2 2 0 0 0 2 2h1M21 19a2 2 0 0 1-2 2h-1"/><path d="M12 7.5V17M8.5 13.5 12 17l3.5-3.5"/>',
   line:
     '<path d="M4 20 20 4"/>',
   counter:

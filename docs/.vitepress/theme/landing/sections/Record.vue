@@ -217,7 +217,7 @@ onBeforeUnmount(() => clearInterval(timer))
   padding: 0;
   color: var(--ink2);
 }
-.under svg {
+.under button > svg {
   width: 16px;
   height: 16px;
 }

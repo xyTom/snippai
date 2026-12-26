@@ -3,12 +3,15 @@ import { ref } from 'vue'
 import { withBase } from 'vitepress'
 import type { Content } from '../content'
 import { RELEASES, REPO, useScrollFrame } from '../use'
+import LogoMark from './LogoMark.vue'
 
 defineProps<{ t: Content }>()
 
 const solid = ref(false)
 const light = ref(false)
 const hidden = ref(false)
+/** Next to the main download button, the one up here steps back. */
+const quiet = ref(true)
 let last = 0
 
 useScrollFrame(() => {
@@ -23,6 +26,7 @@ useScrollFrame(() => {
   if (!captured || y < last - 4) hidden.value = false
   else if (y > last) hidden.value = true
   last = y
+  quiet.value = [...document.querySelectorAll('[data-nav="quiet"]')].some((el) => el.getBoundingClientRect().bottom > 58)
   light.value = [...document.querySelectorAll('[data-nav="light"]')].some((el) => {
     const rect = el.getBoundingClientRect()
     return rect.top <= 29 && rect.bottom > 29
@@ -31,10 +35,10 @@ useScrollFrame(() => {
 </script>
 
 <template>
-  <header class="nav" :class="[light ? 't-light' : 't-dark', { solid, hidden }]">
+  <header class="nav" :class="[light ? 't-light' : 't-dark', { solid, hidden, quiet }]">
     <nav class="sn-wrap" :aria-label="t.nav.menu">
       <a class="brand" :href="withBase(t.home)">
-        <img :src="withBase('/logo.png')" alt="" width="30" height="30" />
+        <LogoMark :size="28" />
         Snippai
       </a>
       <span class="links">
@@ -112,6 +116,15 @@ nav {
 }
 .lang {
   margin-left: auto;
+}
+.quiet .get {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  color: var(--ink);
+}
+.quiet .get:hover {
+  background: rgba(255, 255, 255, 0.08);
+  filter: none;
 }
 @media (max-width: 639px) {
   nav {

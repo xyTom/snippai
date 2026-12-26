@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import type { Content } from '../content'
+import LogoMark from './LogoMark.vue'
 import Say from './Say.vue'
 
 defineProps<{ t: Content }>()
@@ -11,7 +12,7 @@ const to = (href: string) => (href.startsWith('/') ? withBase(href) : href)
 <template>
   <footer class="foot t-dark">
     <div class="sn-wrap">
-      <p><img :src="withBase('/logo.png')" alt="" width="34" height="34" /><Say :text="t.footer.license" /></p>
+      <p><LogoMark :size="34" /><Say :text="t.footer.license" /></p>
       <div v-for="group in t.footer.groups" :key="group.name">
         <h3>{{ group.name }}</h3>
         <ul>
@@ -45,7 +46,7 @@ p {
   text-wrap: balance;
   color: var(--ink3);
 }
-img {
+.logo {
   display: block;
   margin-bottom: 14px;
 }

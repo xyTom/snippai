@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { withBase } from 'vitepress'
 import { TOOLS, type Content, type Tool } from '../content'
 import { clamp, easeInOut, reducedMotion, tween, useInView, wait } from '../use'
 import FocusCorners from '../parts/FocusCorners.vue'
@@ -9,8 +10,8 @@ import Say from '../parts/Say.vue'
 
 /**
  * What a capture is mostly for, and needs no model: marking it up. The toolbar
- * is the app's, in its order. It shows each tool once by itself; whoever has a
- * mouse can then draw.
+ * is the app's, in its order, with tools that are alike behind one button. It
+ * shows a few by itself; whoever has a mouse can then draw.
  */
 const props = defineProps<{ t: Content }>()
 
@@ -36,9 +37,19 @@ const inView = useInView(stage, { threshold: 0.45 })
 const size = reactive({ w: 780, h: 420 })
 const marks = ref<Mark[]>([])
 const tool = ref<Tool | null>(null)
+/** Of the tools that share a button, the one it shows: the last one used. */
+const shown = reactive<Tool[]>(TOOLS.map(([first]) => first))
+const group = computed(() => TOOLS.findIndex((tools) => (tools as readonly Tool[]).includes(tool.value!)))
+watch(tool, (which) => {
+  if (which) shown[group.value] = which
+}, { flush: 'sync' })
+/** What the page has a section or a guide for. */
+const guide = computed(() => withBase(`${props.t.lang === 'en' ? '' : '/zh'}/guide/capture`))
 /** What the page did when asked to hide private details. */
 const hidden = ref(0)
 const writing = ref<Mark | null>(null)
+
+const options = computed<readonly Tool[]>(() => TOOLS[group.value] ?? [])
 
 let run = 0
 let touched = false
@@ -124,6 +135,8 @@ async function show(which: Tool, alive: () => boolean) {
       await tween(620, (at) => (mark.points = points.slice(0, Math.max(2, Math.round(points.length * at)))), alive)
     else if (points) await tween(520, (at) => (mark.points = [points[0], [points[0][0] + (points[1][0] - points[0][0]) * at, points[1][1]]]), alive)
     else await wait(which === 'mosaic' ? 260 : 420)
+    // Left for another tool halfway through: it is there whole all the same.
+    if (!alive()) return void Object.assign(mark, target)
   }
 }
 
@@ -373,34 +386,60 @@ onBeforeUnmount(() => {
         <div class="under">
           <div class="bar sn-sq" role="toolbar" :aria-label="t.tools.toolbar">
             <button
-              v-for="name in TOOLS"
-              :key="name"
+              v-for="(tools, n) in TOOLS"
+              :key="tools[0]"
               type="button"
               class="sn-sq"
-              :aria-pressed="tool === name"
-              :aria-label="t.tools.names[name]"
-              :title="t.tools.names[name]"
-              @click="pick(name)"
+              :aria-pressed="group === n"
+              :aria-label="t.tools.names[shown[n]]"
+              :title="t.tools.names[shown[n]]"
+              @click="pick(shown[n])"
             >
-              <Icon :name="name" />
+              <Icon :name="shown[n]" />
+              <svg v-if="tools.length > 1" class="more" viewBox="0 0 5 5" aria-hidden="true">
+                <path d="M5 .8V4a1 1 0 0 1-1 1H.8a.5.5 0 0 1-.35-.85l3.7-3.7A.5.5 0 0 1 5 .8Z" />
+              </svg>
             </button>
-            <i />
             <button type="button" class="sn-sq" :disabled="!marks.length" :aria-label="t.tools.undo" :title="t.tools.undo" @click="undo">
               <Icon name="undo" />
             </button>
+            <i />
+            <a class="sn-sq" href="#see" :aria-label="t.tools.qr" :title="t.tools.qr"><Icon name="qr" /></a>
+            <a class="sn-sq" href="#long" :aria-label="t.tools.long" :title="t.tools.long"><Icon name="long" /></a>
+            <a class="sn-sq" href="#record" :aria-label="t.tools.record" :title="t.tools.record"><Icon name="record" /></a>
+            <i />
+            <a class="sn-sq" href="#pin" :aria-label="t.tools.pin" :title="t.tools.pin"><Icon name="pin" /></a>
+            <a class="sn-sq" :href="guide" :aria-label="t.tools.save" :title="t.tools.save"><Icon name="download" /></a>
+            <a class="sn-sq" :href="guide" :aria-label="t.tools.more" :title="t.tools.more"><Icon name="more" /></a>
             <button type="button" class="sn-sq" :disabled="!marks.length" :aria-label="t.tools.clear" :title="t.tools.clear" @click="clear">
               <Icon name="close" />
             </button>
-            <i />
-            <a class="sn-sq" href="#long" :aria-label="t.tools.long" :title="t.tools.long"><Icon name="long" /></a>
-            <a class="sn-sq" href="#record" :aria-label="t.tools.record" :title="t.tools.record"><Icon name="record" /></a>
             <a class="ok sn-sq" href="#see">{{ t.tools.recognize }} <span aria-hidden="true">↵</span></a>
           </div>
-          <div class="pop sn-sq" :class="{ on: tool === 'mosaic' }" :inert="tool !== 'mosaic'">
-            <button type="button" class="sn-sq" @click="hide"><Icon name="hide" />{{ t.tools.hide }}</button>
-            <span aria-live="polite">{{ hidden === 3 ? t.tools.hidden.replace('{n}', '3') : '' }}</span>
+          <!-- The other tools behind the button, and what else the one in use can do. -->
+          <div class="pop sn-sq" :class="{ on: options.length > 1 }" :inert="options.length < 2">
+            <div class="switch" role="radiogroup" :aria-label="options.map((name) => t.tools.names[name]).join(' / ')">
+              <button
+                v-for="name in options"
+                :key="name"
+                type="button"
+                role="radio"
+                class="sn-sq"
+                :aria-checked="tool === name"
+                :aria-label="t.tools.names[name]"
+                :title="t.tools.names[name]"
+                @click="pick(name)"
+              >
+                <Icon :name="name" />
+              </button>
+            </div>
+            <template v-if="tool === 'mosaic'">
+              <i />
+              <button type="button" class="hide sn-sq" @click="hide"><Icon name="hide" />{{ t.tools.hide }}</button>
+              <span aria-live="polite">{{ hidden === 3 ? t.tools.hidden.replace('{n}', '3') : '' }}</span>
+            </template>
           </div>
-          <p class="hint" :class="{ on: tool !== 'mosaic' }">
+          <p class="hint" :class="{ on: options.length < 2 }">
             <span class="mouse">{{ t.tools.hint }}</span>
             <span class="touch">{{ t.tools.hintTouch }}</span>
           </p>
@@ -533,6 +572,19 @@ onBeforeUnmount(() => {
     color 180ms,
     opacity 180ms;
 }
+.bar button {
+  position: relative;
+}
+/* There is more behind it. */
+.bar .more {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  fill: currentColor;
+  opacity: 0.62;
+}
 .bar :is(button, a):hover {
   background: var(--hover);
 }
@@ -550,7 +602,8 @@ onBeforeUnmount(() => {
   width: 18px;
   height: 18px;
 }
-.bar i {
+.bar i,
+.pop i {
   width: 1px;
   height: 18px;
   margin: 0 5px;
@@ -593,17 +646,34 @@ onBeforeUnmount(() => {
   opacity: 1;
   transform: none;
 }
+.switch {
+  display: flex;
+  gap: 2px;
+}
 .pop button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
   height: 34px;
-  padding: 0 12px 0 10px;
+  padding: 0;
   border-radius: 13px;
-  font-weight: 600;
+  color: var(--ink2);
 }
 .pop button:hover {
   background: var(--hover);
+}
+.pop [aria-checked='true'] {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.pop .hide {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 12px 0 10px;
+  color: var(--ink);
+  font-weight: 600;
 }
 .pop svg {
   width: 17px;
@@ -687,6 +757,8 @@ onBeforeUnmount(() => {
   }
   .bar {
     max-width: 334px;
+    gap: 2px 1px;
+    padding-inline: 8px;
     padding-inline: 5px;
   }
   .bar i {
@@ -694,12 +766,10 @@ onBeforeUnmount(() => {
   }
   .pop {
     max-width: 330px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    flex-wrap: wrap;
   }
   .pop span:not(:empty) {
-    padding: 0 12px 6px;
+    padding: 2px 12px 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
