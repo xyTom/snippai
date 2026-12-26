@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
     @pointercancel="grab = null"
   >
     <ShortcutSheet :t="t" />
-    <button type="button" :aria-label="t.card.unpin" :title="t.card.unpin" @click="pin.on = false">
+    <button type="button" class="sn-sq" :aria-label="t.card.unpin" :title="t.card.unpin" @click="pin.on = false">
       <Icon name="close" />
     </button>
   </aside>
@@ -91,10 +91,11 @@ onBeforeUnmount(() => {
   z-index: 50;
   width: 292px;
   transform-origin: 0 0;
-  border-radius: 3px;
+  border-radius: 6px;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.12),
-    0 22px 60px rgba(0, 0, 0, 0.5);
+    0 0 0 0.5px rgba(3, 18, 42, 0.3),
+    0 5px 12px -3px rgba(3, 18, 42, 0.28),
+    0 24px 50px -10px rgba(3, 18, 42, 0.5);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -110,14 +111,13 @@ button {
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(36, 26, 2, 0.1);
-  color: #241a02;
-  cursor: pointer;
+  padding: 0;
+  border-radius: 11px;
+  background: rgba(11, 24, 48, 0.1);
+  color: #0b1830;
 }
 button:hover {
-  background: rgba(36, 26, 2, 0.18);
+  background: rgba(11, 24, 48, 0.18);
 }
 button svg {
   width: 15px;

@@ -1,38 +1,31 @@
 /*
- * Homepage design system.
+ * Homepage design system: the app's own (src/renderer/design), at the size of
+ * a page. Cold white and midnight navy, four golden corners around whatever is
+ * captured, and a light that runs along its edge while it is read.
  *
- * One rule carries the whole page: it is quiet and colourless until something
- * is captured, and then light spills from the edge of the capture. That light,
- * the white corner brackets and the dark result card are the app's own; see
- * src/renderer/components/ui/ai-glow.css and
- * src/renderer/resultOverlay/resultOverlay.css.
+ * `t-light` and `t-dark` set every colour below; any section or card can carry
+ * either, wherever it stands.
  */
 
 html:has(.sn) {
-  background: #0a0a0c;
-  color-scheme: dark;
+  background: #081124;
   /* The sticky long-screenshot layer needs the root to stay the scroller. */
   overflow-x: clip;
 }
 
 .sn {
-  --bg: #0a0a0c;
-  --surface: #111115;
-  --ink: #f4f4f5;
-  --mute: #9a9aa3;
-  --faint: #7d7d86;
-  --line: rgba(255, 255, 255, 0.1);
-  --cyan: #00aaff;
-  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --signal: #ffc02b;
+  --signal-soft: color-mix(in srgb, #ffc02b 48%, #fff);
+  --focus: #3375bb;
+  --ease-press: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
   --gutter: clamp(20px, 5vw, 72px);
-  --wide: 1280px;
+  --wide: 1240px;
   --sans:
-    "Instrument Sans", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  --mono: "Snippai Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    "Geist", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
 
-  background: var(--bg);
-  color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
   line-height: 1.5;
@@ -42,6 +35,59 @@ html:has(.sn) {
   overflow-x: clip;
 }
 
+.sn .t-light {
+  --ground: #f4f6fa;
+  --surface: #fff;
+  --sunken: #eff3f8;
+  --line: #e2e8f1;
+  --line2: #ccd5e3;
+  --ink: #0b1830;
+  --ink2: #4c5a72;
+  --ink3: #5c6982;
+  --hover: #e6ecf4;
+  --primary-fill: linear-gradient(180deg, #1c2c4e 0%, #0b1830 88%);
+  --primary-hover: brightness(1.28);
+  --primary-shadow: inset 0 0.5px 0 rgba(196, 214, 252, 0.42), 0 1px 2px rgba(3, 18, 42, 0.28);
+  --onprimary: #fff;
+  --card-shadow:
+    0 0 0 0.5px rgba(3, 18, 42, 0.18), 0 1px 1px rgba(3, 18, 42, 0.04), 0 4px 10px -2px rgba(3, 18, 42, 0.08),
+    0 16px 30px -6px rgba(3, 18, 42, 0.22);
+  --sweep: linear-gradient(
+    90deg, #0b1830 0 40%, #e8590c 44%, #e11d5b 48%, #b030d0 52%, #5b4beb 56%, #1b73e8 60%, #0b1830 64% 100%
+  );
+  color-scheme: light;
+  color: var(--ink);
+}
+
+.sn .t-dark {
+  --ground: #081124;
+  --surface: #101c36;
+  --sunken: #1a2947;
+  --line: #223253;
+  --line2: #38496e;
+  --ink: #f1f5fc;
+  --ink2: #aebad1;
+  --ink3: #909db8;
+  --hover: #20304f;
+  --primary-fill: linear-gradient(180deg, #fff 0%, #e3eaf6 100%);
+  --primary-hover: brightness(0.95);
+  --primary-shadow: inset 0 -0.5px 0 rgba(3, 18, 42, 0.16), 0 1px 2px rgba(0, 5, 18, 0.4);
+  --onprimary: #0b1830;
+  --card-shadow:
+    inset 0 0.5px 0 rgba(206, 222, 255, 0.26), 0 0 0 0.5px rgba(150, 178, 235, 0.26),
+    0 4px 10px -2px rgba(0, 5, 18, 0.35), 0 16px 30px -6px rgba(0, 5, 18, 0.62);
+  --sweep: linear-gradient(
+    90deg, #f1f5fc 0 40%, #ff9a5c 44%, #ff6f9c 48%, #de86f5 52%, #9d92ff 56%, #6cb2ff 60%, #f1f5fc 64% 100%
+  );
+  color-scheme: dark;
+  color: var(--ink);
+}
+
+.sn section:is(.t-light, .t-dark),
+.sn footer {
+  background: var(--ground);
+}
+
 .sn *,
 .sn *::before,
 .sn *::after {
@@ -49,7 +95,7 @@ html:has(.sn) {
 }
 
 .sn ::selection {
-  background: rgba(62, 160, 255, 0.45);
+  background: rgba(255, 192, 43, 0.45);
 }
 
 .sn a {
@@ -58,8 +104,16 @@ html:has(.sn) {
 }
 
 .sn :is(a, button, [tabindex]):focus-visible {
-  outline: 2px solid #3ecfff;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+.sn .t-dark :is(a, button, [tabindex]):focus-visible {
+  outline-color: #7fb4f0;
+}
+
+/* The rounding of the app, where the browser can draw it; plain rounding elsewhere. */
+.sn-sq {
+  corner-shape: superellipse(1.45);
 }
 
 .sn-wrap {
@@ -80,97 +134,102 @@ html:has(.sn) {
 }
 
 .sn-h1 {
-  font-size: clamp(50px, 7.5vw, 116px);
-  line-height: 0.96;
-  letter-spacing: -0.05em;
+  font-size: clamp(44px, 6.5vw, 96px);
+  line-height: 1.02;
+  letter-spacing: -0.038em;
 }
 
 .sn-h2 {
-  font-size: clamp(42px, 5.7vw, 84px);
-  line-height: 0.99;
-  letter-spacing: -0.045em;
+  font-size: clamp(36px, 4.7vw, 68px);
+  line-height: 1.06;
+  letter-spacing: -0.034em;
 }
 
 .sn-lede {
   margin: 0;
-  max-width: 27em;
-  font-size: clamp(17px, 1.4vw, 20px);
-  line-height: 1.5;
-  letter-spacing: -0.008em;
-  color: var(--mute);
+  max-width: 31em;
+  font-size: clamp(17px, 1.4vw, 19.5px);
+  line-height: 1.55;
+  color: var(--ink2);
   text-wrap: pretty;
 }
 
-.sn-lede strong {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 /* Chinese sets solid: Latin tracking and leading would crush it. */
-.sn:lang(zh) .sn-h1 {
-  font-size: clamp(48px, 7.6vw, 116px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.sn:lang(zh) .panel {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.sn:lang(zh) .sn-h2 {
-  font-size: clamp(38px, 5vw, 74px);
-  line-height: 1.16;
-  letter-spacing: -0.015em;
+.sn-clause {
+  display: inline-block;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .sn:lang(zh) .sn-lede {
-  line-height: 1.72;
+  max-width: none;
+}
+/* A headline and what follows each keep to one line, so they are stacked. */
+.sn:lang(zh) .sn-pair {
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.sn:lang(zh) .sn-h1 {
+  font-size: clamp(44px, 6.4vw, 94px);
+  line-height: 1.16;
   letter-spacing: 0;
+}
+.sn:lang(zh) .sn-h2 {
+  font-size: clamp(33px, 4.2vw, 60px);
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+.sn:lang(zh) .sn-lede {
+  line-height: 1.75;
 }
 
 /* Buttons --------------------------------------------------------------- */
 
-.sn-btn {
-  position: relative;
+.sn button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sn .sn-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  height: 50px;
-  padding: 0 24px;
-  border-radius: 999px;
-  background: #f4f4f5;
-  color: #0b0b0e !important;
-  font-size: 16px;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: 17px;
+  corner-shape: superellipse(1.45);
+  background: var(--primary-fill);
+  box-shadow: var(--primary-shadow);
+  color: var(--onprimary);
+  font-size: 16.5px;
   font-weight: 600;
-  letter-spacing: -0.01em;
   white-space: nowrap;
-  transition: background-color 160ms ease;
+  transition:
+    filter 180ms,
+    transform 220ms var(--ease-press);
 }
-
-/* The light comes on when you reach for it. */
-.sn-btn::before {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #ff5a7a, #ff8a4c, #ffcf5a, #3ecfff, #7a6bff, #d95cff);
-  filter: blur(13px);
-  opacity: 0;
-  transition: opacity 320ms ease;
+.sn .sn-btn:hover {
+  filter: var(--primary-hover);
 }
-
-.sn-btn:hover {
-  background: #fff;
+.sn .sn-btn:active {
+  transform: scale(0.965);
 }
-.sn-btn:is(:hover, :focus-visible)::before {
-  opacity: 0.85;
-}
-
 .sn-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
-
-.sn-btn--small {
+.sn .sn-btn--small {
   height: 34px;
-  padding: 0 16px;
-  font-size: 14px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font-size: 13.5px;
 }
 
 .sn-link {
@@ -180,7 +239,7 @@ html:has(.sn) {
   font-weight: 500;
   color: var(--ink);
   text-decoration: underline !important;
-  text-decoration-color: rgba(255, 255, 255, 0.28) !important;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent) !important;
   text-underline-offset: 5px;
   text-decoration-thickness: 1px !important;
   transition: text-decoration-color 160ms ease;
@@ -189,21 +248,21 @@ html:has(.sn) {
   text-decoration-color: currentColor !important;
 }
 
-/* Shimmering "Analyzing…" text, as in the app. */
-.sn-shimmer {
-  background: linear-gradient(90deg, #9a9aa3 0%, #fff 45%, #9a9aa3 90%);
-  background-size: 220% 100%;
+/* A band of colour runs through the words while something is being read. */
+.sn-sweep {
+  background: var(--sweep) 100% 0 / 320% 100% no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
-  animation: sn-shimmer 1.6s linear infinite;
+  -webkit-text-fill-color: transparent;
+  animation: sn-sweep 3.4s linear infinite;
 }
-@keyframes sn-shimmer {
+@keyframes sn-sweep {
   from {
-    background-position: 110% 0;
+    background-position: 100% 0;
   }
+  80%,
   to {
-    background-position: -110% 0;
+    background-position: 0% 0;
   }
 }
 
@@ -217,9 +276,28 @@ html:has(.sn) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sn-shimmer {
+  .sn-sweep {
     animation: none;
     background: none;
-    color: var(--ink);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* A section's title with what explains it on the right. */
+.sn-pair {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 400px);
+  align-items: end;
+  gap: 24px 56px;
+}
+@media (max-width: 767px) {
+  .sn-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .sn:lang(zh) .sn-h2 {
+    font-size: clamp(25px, 7.9vw, 40px);
   }
 }

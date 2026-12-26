@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
-import type { Body, Content, Result } from '../content'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import type { Content, Result } from '../content'
+import * as actions from '../actions'
+import AppIcon from './AppIcon.vue'
 import Icon from './Icon.vue'
 import ResultBody from './ResultBody.vue'
+import SnippaiMark from './SnippaiMark.vue'
 
-/**
- * The floating result card, drawn like the app's
- * (src/renderer/resultOverlay). Copy really copies.
- */
+/** The result card of the app (src/renderer/results). Its buttons work. */
 const props = defineProps<{
   t: Content
-  /** What to show; null keeps the "Analyzing…" pill up. */
+  /** What to show; null keeps the "Recognizing…" pill up. */
   results: Result[] | null
   /** Index of the shown result. */
   active: number
@@ -18,95 +18,77 @@ const props = defineProps<{
   busyLabel?: string
   /** A message instead of a result. */
   notice?: string
+  /** The main button puts the result in place of what was selected. */
   replace?: boolean
   /** Leaves out close, for cards that belong to the page. */
   fixed?: boolean
 }>()
 
-const emit = defineEmits<{ select: [index: number]; close: []; retry: []; replace: [] }>()
+const emit = defineEmits<{ select: [index: number]; close: []; replace: [] }>()
 
-const copied = ref(false)
+const shown = computed(() => props.results?.[props.active])
+const text = computed(() => shown.value && props.t.apps[shown.value.app as keyof Content['apps']])
+
+const done = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(timer))
 watch(
   () => [props.active, props.results],
-  () => (copied.value = false)
+  () => (done.value = false)
 )
 
-/** What the app would put on the clipboard. */
-function plain(body: Body): string {
-  switch (body.kind) {
-    case 'formula':
-      return body.latex
-    case 'text':
-      return body.text
-    case 'table':
-      return [body.head, body.head.map(() => '---'), ...body.rows].map((row) => `| ${row.join(' | ')} |`).join('\n')
-    case 'code':
-      return body.code
-    case 'answer':
-      return [...body.steps, body.result].join('\n')
-    case 'colors':
-      return body.colors.map((color) => color.hex).join('\n')
-    case 'event':
-      return [body.title, body.when, body.where].join('\n')
-  }
-}
-
-async function primary() {
-  const result = props.results?.[props.active]
+async function press(which: 'primary' | 'secondary') {
+  const result = shown.value
   if (!result) return
-  if (props.replace) return emit('replace')
-  try {
-    await navigator.clipboard.writeText(plain(result.body))
-  } catch {
-    return
-  }
-  copied.value = true
+  if (which === 'primary' && props.replace) return emit('replace')
+  const worked = await actions[which](result.app, result.body)
+  // Only copying leaves no other trace.
+  if (!worked || which === 'secondary' || result.app === 'calendar') return
+  done.value = true
   clearTimeout(timer)
-  timer = setTimeout(() => (copied.value = false), 1600)
+  timer = setTimeout(() => (done.value = false), 1600)
 }
 </script>
 
 <template>
-  <div class="card">
-    <div v-if="notice" class="pill">
+  <div class="card t-light">
+    <div v-if="notice" class="pill sn-sq">
       <span>{{ notice }}</span>
-      <button type="button" class="x" :aria-label="t.card.close" @click="emit('close')"><Icon name="close" /></button>
+      <button type="button" class="icon sn-sq" :aria-label="t.card.close" @click="emit('close')"><Icon name="close" /></button>
     </div>
-    <div v-else-if="!results" class="pill">
-      <Icon name="sparkles" class="spark" />
-      <span class="sn-shimmer">{{ busyLabel ?? t.card.analyzing }}</span>
+    <div v-else-if="!results" class="pill sn-sq">
+      <SnippaiMark :size="22" />
+      <span class="sn-sweep">{{ busyLabel ?? t.card.recognizing }}</span>
     </div>
-    <div v-else class="panel">
-      <div class="modes">
-        <button
-          v-for="(result, index) in results"
-          :key="result.mode"
-          type="button"
-          class="chip"
-          :aria-pressed="index === active"
-          @click="emit('select', index)"
-        >
-          {{ result.mode }}<i v-if="index !== active" class="dot" />
+    <div v-else class="panel sn-sq">
+      <div class="title">
+        <div class="tabs">
+          <button
+            v-for="(result, index) in results"
+            :key="result.app"
+            type="button"
+            class="tab sn-sq"
+            :aria-pressed="index === active"
+            @click="emit('select', index)"
+          >
+            <AppIcon :app="result.app" :size="20" />{{ t.apps[result.app as keyof Content['apps']].name }}
+          </button>
+        </div>
+        <button v-if="!fixed" type="button" class="icon sn-sq" :aria-label="t.card.close" :title="t.card.close" @click="emit('close')">
+          <Icon name="close" />
         </button>
       </div>
       <div class="main">
         <ResultBody :key="active" :body="results[active].body" />
       </div>
       <div class="actions">
-        <button type="button" class="primary" :data-copied="copied" @click="primary">
-          <Icon :name="copied ? 'check' : 'copy'" />
-          <span>{{ copied ? t.card.copied : replace ? t.card.replace : t.card.copy }}</span>
-          <kbd v-if="!copied">↵</kbd>
+        <button type="button" class="primary sn-sq" @click="press('primary')">
+          <Icon :name="done ? 'check' : shown?.app === 'calendar' ? 'calendar' : 'copy'" />
+          <span>{{ done ? t.card.copied : replace ? t.card.replace : text?.primary }}</span>
+          <span v-if="!done" class="enter" aria-hidden="true">↵</span>
         </button>
-        <button v-if="!fixed" type="button" class="icon" :aria-label="t.card.retry" :title="t.card.retry" @click="emit('retry')">
-          <Icon name="retry" />
-        </button>
-        <span class="gap" />
-        <button v-if="!fixed" type="button" class="icon" :aria-label="t.card.close" :title="t.card.close" @click="emit('close')">
-          <Icon name="close" />
-        </button>
+        <button v-if="replace" type="button" class="quiet sn-sq" @click="actions.primary(shown!.app, shown!.body)">{{ text?.primary }}</button>
+        <button v-else-if="text?.secondary" type="button" class="quiet sn-sq" @click="press('secondary')">{{ text.secondary }}</button>
       </div>
     </div>
   </div>
@@ -114,164 +96,139 @@ async function primary() {
 
 <style scoped>
 .card {
-  color: #ececef;
   font-size: 13px;
+  line-height: 20px;
   text-align: left;
   cursor: default;
-}
-button {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 44px;
-  padding: 0 18px 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 999px;
-  background: #111115;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px 0 13px;
+  border-radius: 21px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
-  animation: rise 320ms var(--ease) both;
+  animation: rise 320ms var(--ease-out) both;
 }
-.spark {
-  width: 16px;
-  height: 16px;
-  color: #ffd27a;
-  animation: twinkle 1.8s ease-in-out infinite;
-}
-.x {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-right: -9px;
-  border-radius: 50%;
-  color: #9a9aa3;
-}
-.x svg {
-  width: 14px;
+.pill:has(.icon) {
+  padding: 0 8px 0 18px;
 }
 .panel {
-  position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  background: #111115;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.25);
-  animation: rise 420ms var(--ease) both;
+  border-radius: 21px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  animation: rise 420ms var(--ease-out) both;
 }
-/* The capture's light, drawn as a hairline along the top. */
-.panel::before {
-  content: '';
-  position: absolute;
-  inset: 0 16px auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #ff8a4c 18%, #ffcf5a 34%, #3ecfff 56%, #b57bff 78%, transparent);
-}
-.modes {
+.title {
   display: flex;
-  gap: 1px;
-  padding: 11px 11px 3px;
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0 8px;
+}
+.tabs {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.chip {
+.tab {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: #9a9aa3;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 6px;
+  border-radius: 13px;
+  color: var(--ink2);
   font-weight: 500;
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    background-color 180ms,
+    color 180ms;
 }
-.chip:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+.tab:hover {
+  background: var(--hover);
 }
-.chip[aria-pressed='true'] {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.12);
+.tab[aria-pressed='true'] {
+  background: var(--sunken);
+  color: var(--ink);
+  font-weight: 600;
 }
-/* Auto already has this answer, as in the app. */
-.dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: conic-gradient(#ff8a4c, #ffcf5a, #3ecfff, #b57bff, #ff8a4c);
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 13px;
+  color: var(--ink2);
+}
+.icon:hover {
+  background: var(--hover);
+}
+.icon svg {
+  width: 17px;
+  height: 17px;
 }
 .main {
-  padding: 10px 18px 14px;
+  padding: 6px 16px 16px;
 }
 .actions {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 9px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 4px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
 }
-.primary {
+.primary,
+.quiet {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 32px;
-  margin-right: 4px;
+  height: 34px;
   padding: 0 12px;
-  border-radius: 8px;
-  background: #f4f4f5;
-  color: #0b0b0e;
-  font-size: 13.5px;
+  border-radius: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 180ms,
+    filter 180ms,
+    transform 220ms var(--ease-press);
+}
+.primary {
+  background: var(--primary-fill);
+  box-shadow: var(--primary-shadow);
+  color: var(--onprimary);
 }
 .primary:hover {
-  background: #fff;
+  filter: var(--primary-hover);
 }
-.primary[data-copied='true'] {
-  background: #d9f99d;
+.quiet {
+  color: var(--ink2);
+  font-weight: 500;
+}
+.quiet:hover {
+  background: var(--hover);
+}
+:is(.primary, .quiet):active {
+  transform: scale(0.965);
 }
 .primary svg {
-  width: 15px;
-  height: 15px;
-}
-.primary kbd {
-  font: inherit;
-  opacity: 0.45;
-}
-.icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  color: #9a9aa3;
-}
-.icon:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
-}
-.icon svg {
   width: 16px;
+  height: 16px;
 }
-.gap {
-  flex: 1;
+.enter {
+  font-weight: 500;
+  opacity: 0.62;
 }
 @keyframes rise {
   from {
@@ -279,15 +236,9 @@ button {
     transform: translateY(8px) scale(0.985);
   }
 }
-@keyframes twinkle {
-  50% {
-    transform: scale(1.12) rotate(12deg);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .pill,
-  .panel,
-  .spark {
+  .panel {
     animation: none;
   }
 }

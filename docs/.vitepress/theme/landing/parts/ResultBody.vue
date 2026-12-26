@@ -61,8 +61,8 @@ defineProps<{ body: Body }>()
 
 <style scoped>
 .body {
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.72;
 }
 p,
 ol,
@@ -91,24 +91,21 @@ pre {
 .latex,
 .code {
   padding: 9px 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.055);
+  border-radius: 13px;
+  background: var(--sunken);
   overflow-x: auto;
   scrollbar-width: none;
 }
-.latex {
-  color: #b9e6ff;
-}
 .note {
   margin-top: 10px;
-  color: #b4b4bd;
+  color: var(--ink2);
 }
 table {
   display: table;
   width: 100%;
   margin: 0;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 tr,
 th,
@@ -119,14 +116,14 @@ td {
 th,
 td {
   padding: 7px 0 7px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--line);
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 th {
-  color: #9a9aa3;
-  font-size: 12px;
+  color: var(--ink3);
+  font-size: 13px;
   font-weight: 500;
 }
 tbody tr:last-child td {
@@ -144,7 +141,7 @@ li + li {
   margin-top: 6px;
 }
 li::marker {
-  color: #7d7d86;
+  color: var(--ink3);
 }
 .result {
   margin-top: 10px;
@@ -167,13 +164,13 @@ li::marker {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 0.5px rgba(3, 18, 42, 0.3);
 }
 .colors code {
   margin-left: auto;
   padding: 0;
   background: none;
-  color: #b4b4bd;
+  color: var(--ink2);
   font: 12.5px var(--mono);
 }
 .event {
@@ -195,10 +192,10 @@ li::marker {
   width: 58px;
   height: 62px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--sunken);
 }
 .day span {
-  color: #ff8a7a;
+  color: #b63827;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;

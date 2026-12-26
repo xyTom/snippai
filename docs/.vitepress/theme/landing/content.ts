@@ -1,5 +1,7 @@
 /** Everything the homepage says, in both languages. The markup is shared. */
 
+import type { AppId } from './apps'
+
 export type Body =
   | { kind: 'formula'; latex: string }
   | { kind: 'text'; text: string; lang?: string }
@@ -7,13 +9,24 @@ export type Body =
   | { kind: 'code'; code: string; note: string }
   | { kind: 'answer'; steps: string[]; result: string }
   | { kind: 'colors'; colors: { hex: string; name: string }[] }
-  | { kind: 'event'; title: string; when: string; where: string; month: string; day: string }
+  | { kind: 'event'; title: string; when: string; where: string; month: string; day: string; /** For the calendar file. */ start: string }
 
 export interface Result {
-  /** Mode shown on the chip. */
-  mode: string
+  app: AppId
   body: Body
 }
+
+/** What an app's buttons say; the first is the one Enter presses. */
+export interface AppText {
+  name: string
+  primary: string
+  secondary?: string
+}
+
+export const TOOLS = [
+  'rectangle', 'ellipse', 'line', 'arrow', 'brush', 'highlighter', 'text', 'counter', 'spotlight', 'mosaic'
+] as const
+export type Tool = (typeof TOOLS)[number]
 
 export type SnipId = 'menu' | 'formula' | 'code' | 'table' | 'geometry' | 'error' | 'headline'
 
@@ -21,33 +34,96 @@ export interface Content {
   lang: string
   home: string
   nav: { guide: string; faq: string; language: string; languageLink: string; download: string; menu: string }
+  apps: Record<Exclude<AppId, 'gif' | 'qr'>, AppText>
   card: {
-    auto: string
-    analyzing: string
+    recognizing: string
     reading: string
-    copy: string
     copied: string
     replace: string
-    retry: string
     pin: string
     unpin: string
     close: string
     nothing: string
-    translateTo: [string, string]
   }
-  hero: { title: string; lede: string; ask: string; askTouch: string; downloadFor: string; download: string; systems: string; region: string }
+  hero: { title: string; lede: string; ask: string; askTouch: string; downloadFor: string; download: string; versus: string; systems: string; region: string }
   objects: Record<Exclude<SnipId, 'headline'>, string>
   snips: Record<SnipId, Result[]>
-  see: { title: string; from: string; to: string; rows: [string, string][] }
+  tools: {
+    title: string
+    lede: string
+    hint: string
+    hintTouch: string
+    toolbar: string
+    names: Record<Tool, string>
+    undo: string
+    clear: string
+    long: string
+    record: string
+    recognize: string
+    /** What the text tool writes. */
+    note: string
+    hide: string
+    hidden: string
+    /** What else there is without a model. */
+    facts: { icon: 'hide' | 'copy' | 'text'; name: string; text: string }[]
+    order: {
+      picture: string
+      title: string
+      placed: string
+      arrives: string
+      items: { name: string; each: string; qty: string; price: string }[]
+      total: [string, string]
+      to: string
+      name: string
+      address: string
+      details: { label: string; value: string }[]
+    }
+  }
+  see: { title: string; lede: string; from: string; to: string; rows: { app: AppId; from: string; to: string }[] }
   one: { title: string; lede: string; poster: string; results: (Result & { spots: string })[] }
-  long: { title: string; lede: string; auto: string; pause: string; resume: string; image: string }
   place: {
     title: string
     lede: string
+    cases: { app: 'translate' | 'rewrite' | 'answer'; source: string; sourceLang?: string; result: string; replaces: boolean }[]
+  }
+  long: {
+    title: string
+    lede: string
+    ready: string
+    capturing: string
+    scrolling: string
+    paused: string
+    done: string
+    auto: string
+    pause: string
+    resume: string
+    image: string
+  }
+  rec: {
+    title: string
+    lede: string
+    picture: string
+    start: string
+    pause: string
+    resume: string
+    finish: string
+    discard: string
+    saved: string
+    /** The folder on macOS, and elsewhere. */
+    folders: [string, string]
+    gif: string
+    gifSaved: string
     again: string
-    cases: { mode: string; source: string; sourceLang?: string; result: string; replaces: boolean }[]
   }
   pin: { title: string; lede: string; sheet: string; keys: { name: string; key: string }[]; pinned: string }
+  versus: {
+    title: string
+    lede: string
+    chat: string
+    rows: { name: string; chat: string; snippai: string }[]
+    both: string
+    link: string
+  }
   yours: { title: string; lede: string; rows: { name: string; text: string; link?: string; linkText?: string }[] }
   end: { title: string; lede: string; install: string }
   footer: { groups: { name: string; links: { text: string; href: string }[] }[]; license: string }
@@ -96,27 +172,35 @@ export const en: Content = {
     download: 'Download',
     menu: 'Main'
   },
+  apps: {
+    answer: { name: 'Answer', primary: 'Copy answer', secondary: 'Save as .md' },
+    text: { name: 'Text', primary: 'Copy text', secondary: 'Save as .txt' },
+    translate: { name: 'Translate', primary: 'Copy translation' },
+    table: { name: 'Table', primary: 'Copy table', secondary: 'Save for Excel' },
+    formula: { name: 'Formula', primary: 'Copy LaTeX', secondary: 'Save as SVG' },
+    code: { name: 'Code', primary: 'Copy code', secondary: 'Save as file' },
+    color: { name: 'Color', primary: 'Copy all colors', secondary: 'Copy as CSS' },
+    calendar: { name: 'Calendar', primary: 'Add to calendar', secondary: 'Copy event' },
+    rewrite: { name: 'Rewrite', primary: 'Copy rewrite' }
+  },
   card: {
-    auto: 'Auto',
-    analyzing: 'Analyzing…',
-    reading: 'Reading selection…',
-    copy: 'Copy',
+    recognizing: 'Recognizing…',
+    reading: 'Reading the selection…',
     copied: 'Copied',
     replace: 'Replace selection',
-    retry: 'Retry',
     pin: 'Pin to screen',
     unpin: 'Unpin',
     close: 'Close',
-    nothing: 'Nothing was recognized.',
-    translateTo: ['Translate to ', 'English']
+    nothing: 'Nothing was recognized.'
   },
   hero: {
-    title: 'Snip anything.\nSolve everything.',
-    lede: 'Snippai is a snipping tool with AI built in. Draw a box around what you see, and the answer appears right beside it.',
-    ask: 'Try it: drag over anything below.',
-    askTouch: 'Try it: tap anything below.',
+    title: 'A screenshot tool\nwith answers built in.',
+    lede: 'Mark up, record and pin your screenshots as you always have. When you need a translation, a table or an explanation, it appears right beside the capture.',
+    ask: 'Try it: drag over anything here.',
+    askTouch: 'Try it: tap anything here.',
     download: 'Download',
     downloadFor: 'Download for {os}',
+    versus: 'How is this different from ChatGPT?',
     systems: 'macOS, Windows and Linux',
     region: 'Live demo. Drag over a document, or press Enter on one, to capture it.'
   },
@@ -131,18 +215,18 @@ export const en: Content = {
   snips: {
     menu: [
       {
-        mode: 'Translate',
+        app: 'translate',
         body: {
           kind: 'text',
           text: 'Mains\nVeal stewed in white sauce  24\nSole in browned butter, steamed potatoes  32\n\nDesserts\nThin apple tart  10\nFloating island: meringue on custard  9'
         }
       },
-      { mode: 'Text', body: { kind: 'text', text: MENU, lang: 'fr' } }
+      { app: 'text', body: { kind: 'text', text: MENU, lang: 'fr' } }
     ],
     formula: [
-      { mode: 'Formula', body: { kind: 'formula', latex: LATEX } },
+      { app: 'formula', body: { kind: 'formula', latex: LATEX } },
       {
-        mode: 'Explain',
+        app: 'answer',
         body: {
           kind: 'text',
           text: 'Euler’s formula. Raising e to an imaginary power walks around the unit circle: the real part is the cosine of the angle, the imaginary part is the sine.'
@@ -151,18 +235,18 @@ export const en: Content = {
     ],
     code: [
       {
-        mode: 'Code',
+        app: 'code',
         body: {
           kind: 'code',
           code: FLATTEN,
           note: 'A recursive generator. It walks a nested list and yields every value in order, however deep the nesting goes.'
         }
       },
-      { mode: 'Text', body: { kind: 'text', text: FLATTEN } }
+      { app: 'text', body: { kind: 'text', text: FLATTEN } }
     ],
     table: [
       {
-        mode: 'Table',
+        app: 'table',
         body: {
           kind: 'table',
           head: ['Planet', 'Diameter, km', 'Gravity, m/s²', 'Moons'],
@@ -175,7 +259,7 @@ export const en: Content = {
         }
       },
       {
-        mode: 'Explain',
+        app: 'answer',
         body: {
           kind: 'text',
           text: 'The four inner planets compared. Venus is almost Earth’s twin in size and gravity. Mars is about half as wide as Earth, and pulls about as hard as Mercury.'
@@ -184,7 +268,7 @@ export const en: Content = {
     ],
     geometry: [
       {
-        mode: 'Solve',
+        app: 'answer',
         body: {
           kind: 'answer',
           steps: [
@@ -195,7 +279,7 @@ export const en: Content = {
         }
       },
       {
-        mode: 'Text',
+        app: 'text',
         body: {
           kind: 'text',
           text: 'AB is a diameter of the circle with centre O, and ∠CAB = 32°. Find ∠ABC.'
@@ -204,39 +288,103 @@ export const en: Content = {
     ],
     error: [
       {
-        mode: 'Explain',
+        app: 'answer',
         body: {
           kind: 'text',
           text: 'Nothing is listening on port 5432, the default port for PostgreSQL. The database is probably not running. Start it, or check the host and port in your connection string.'
         }
       },
-      { mode: 'Text', body: { kind: 'text', text: ERROR } }
+      { app: 'text', body: { kind: 'text', text: ERROR } }
     ],
-    headline: [{ mode: 'Text', body: { kind: 'text', text: 'Snip anything. Solve everything.' } }]
+    headline: [{ app: 'text', body: { kind: 'text', text: 'A screenshot tool with answers built in.' } }]
+  },
+  tools: {
+    title: 'Most screenshots\ndon’t need AI.',
+    lede: 'So Snippai is a proper screenshot tool first. Point at things, number the steps, cover what others shouldn’t see. No model, no account.',
+    hint: 'Pick a tool and draw on the capture.',
+    hintTouch: 'Tap a tool to see what it does.',
+    toolbar: 'Capture tools',
+    names: {
+      rectangle: 'Rectangle',
+      ellipse: 'Ellipse',
+      line: 'Line',
+      arrow: 'Arrow',
+      brush: 'Brush',
+      highlighter: 'Highlighter',
+      text: 'Text',
+      counter: 'Counter',
+      spotlight: 'Spotlight',
+      mosaic: 'Mosaic'
+    },
+    undo: 'Undo',
+    clear: 'Clear',
+    long: 'Long screenshot',
+    record: 'Record screen',
+    recognize: 'Recognize',
+    note: 'I ordered one',
+    hide: 'Hide private info',
+    hidden: '{n} hidden — check for any left',
+    facts: [
+      {
+        icon: 'hide',
+        name: 'Private info, covered in one click',
+        text: 'Phone numbers, email addresses, ID and card numbers and API keys are found on your own computer. The image is not uploaded.'
+      },
+      {
+        icon: 'copy',
+        name: 'Just the picture, if that’s all you want',
+        text: 'Choose Capture only. The picture is on your clipboard, and nothing is sent to AI.'
+      },
+      {
+        icon: 'text',
+        name: 'Text and QR codes, without a model',
+        text: 'Your own computer can read printed text in English, Chinese, Japanese and most languages in Latin script.'
+      }
+    ],
+    order: {
+      picture: 'A captured order page with a mistake in it',
+      title: 'Order 20418',
+      placed: 'Placed on 14 March',
+      arrives: 'Arrives 18 to 20 March',
+      items: [
+        { name: 'Desk lamp', each: '$48.00 each', qty: '× 2', price: '$96.00' },
+        { name: 'Dotted notebook', each: '$14.00 each', qty: '× 1', price: '$14.00' }
+      ],
+      total: ['Total', '$110.00'],
+      to: 'Deliver to',
+      name: 'Maya Lindqvist',
+      address: '18 Harbor Street',
+      details: [
+        { label: 'Phone', value: '(212) 555-0147' },
+        { label: 'Email', value: 'maya@example.com' },
+        { label: 'Paid with', value: '4000 1234 5678 9010' }
+      ]
+    }
   },
   see: {
-    title: 'What you see, and what you get',
+    title: 'Need an answer?\nPress Enter.',
+    lede: 'Snippai looks at what you captured and gives it back in a form you can use. One more Enter copies it.',
     from: 'You see',
     to: 'You get',
     rows: [
-      ['A formula', 'LaTeX'],
-      ['A table', 'an Excel file'],
-      ['A French menu', 'your language'],
-      ['A hard question', 'worked steps'],
-      ['An error', 'what it means'],
-      ['Code in a video', 'how it works'],
-      ['A poster', 'a calendar event'],
-      ['A design', 'its colors'],
-      ['A locked page', 'plain text']
+      { app: 'formula', from: 'A formula', to: 'LaTeX' },
+      { app: 'table', from: 'A table', to: 'an Excel file' },
+      { app: 'translate', from: 'A French menu', to: 'your language' },
+      { app: 'answer', from: 'A hard question', to: 'worked steps' },
+      { app: 'code', from: 'Code in a video', to: 'code you can paste' },
+      { app: 'calendar', from: 'A poster', to: 'a calendar event' },
+      { app: 'color', from: 'A design', to: 'its colors' },
+      { app: 'qr', from: 'A QR code', to: 'the link in it' },
+      { app: 'text', from: 'A locked page', to: 'plain text' }
     ]
   },
   one: {
     title: 'One snip.\nEvery answer in it.',
-    lede: 'Auto works out what you captured and answers in the right form. Then switch as often as you like. This poster is a translation, an event, a palette and plain text.',
+    lede: 'Snippai picks the right app for what you captured. Then switch as often as you like. This poster is a translation, an event, a palette and plain text.',
     poster: 'A Japanese exhibition poster, captured',
     results: [
       {
-        mode: 'Translate',
+        app: 'translate',
         spots: 'title',
         body: {
           kind: 'text',
@@ -244,19 +392,20 @@ export const en: Content = {
         }
       },
       {
-        mode: 'Calendar',
+        app: 'calendar',
         spots: 'date',
         body: {
           kind: 'event',
           month: 'Mar',
           day: '12',
+          start: '20270312T183000',
           title: 'Opening talk: Light and Blank Space',
           when: 'Friday 12 March 2027, 6:30 pm',
           where: 'Waterside Museum, Kyoto'
         }
       },
       {
-        mode: 'Color',
+        app: 'color',
         spots: 'color',
         body: {
           kind: 'colors',
@@ -270,13 +419,13 @@ export const en: Content = {
           ]
         }
       },
-      { mode: 'Text', spots: 'text', body: { kind: 'text', text: POSTER, lang: 'ja' } },
+      { app: 'text', spots: 'text', body: { kind: 'text', text: POSTER, lang: 'ja' } },
       {
-        mode: 'Image',
+        app: 'answer',
         spots: 'image',
         body: {
           kind: 'text',
-          text: 'A poster for a light installation. Nested rectangles glow from violet through crimson to pale peach, like a doorway lit from behind. The Japanese title runs down the right side in heavy brush-like type.'
+          text: 'A poster for a light installation. Nested rectangles glow from violet through crimson to pale peach, like a doorway lit from behind. The Japanese title runs down the left side in heavy brush-like type.'
         }
       }
     ]
@@ -284,18 +433,37 @@ export const en: Content = {
   long: {
     title: 'Keep scrolling.',
     lede: 'You are taking a long screenshot. As the page moves, Snippai stitches it into a single image.',
+    ready: 'Scroll the page to start',
+    capturing: 'Capturing',
+    scrolling: 'Auto-scrolling',
+    paused: 'Paused · scroll manually',
+    done: 'One image, start to end',
     auto: 'Auto-scroll',
     pause: 'Pause',
     resume: 'Resume',
-    image: 'One image'
+    image: 'Done'
+  },
+  rec: {
+    title: 'If it moves,\nrecord it.',
+    lede: 'Record an area, a window or the whole screen, with your microphone if you want it. A clip of up to 60 seconds can become a GIF.',
+    picture: 'A sunset over the sea, playing in a loop',
+    start: 'Start recording',
+    pause: 'Pause',
+    resume: 'Resume',
+    finish: 'Finish',
+    discard: 'Discard recording',
+    saved: 'Saved to {folder}/Snippai',
+    folders: ['Movies', 'Videos'],
+    gif: 'Convert to GIF',
+    gifSaved: 'GIF saved next to it',
+    again: 'Record again'
   },
   place: {
     title: 'Or just select it.',
-    lede: 'For text you can already highlight, skip the screenshot. The result goes back where the words were.',
-    again: 'Try another',
+    lede: 'For text you can already highlight, skip the screenshot. One click puts the result where the words were.',
     cases: [
       {
-        mode: 'Translate',
+        app: 'translate',
         sourceLang: 'ja',
         source:
           'この段落は日本語で書かれていました。選択してショートカットを押すと、訳文がそのまま原文と入れ替わります。コピーも貼り付けも、別のタブも要りません。',
@@ -304,14 +472,14 @@ export const en: Content = {
         replaces: true
       },
       {
-        mode: 'Rewrite',
+        app: 'rewrite',
         source:
           'hey so i was thinking maybe we should probably move the meeting?? its kind of a lot this week and im not sure everyone can actually make it',
         result: 'Could we move the meeting? This week is full, and I’m not sure everyone can make it.',
         replaces: true
       },
       {
-        mode: 'Explain',
+        app: 'answer',
         source:
           'The Licensee shall indemnify and hold harmless the Licensor from and against any and all claims arising out of the Licensee’s use of the Work.',
         result:
@@ -333,29 +501,69 @@ export const en: Content = {
       { name: 'Hide or show pins', key: 'H' }
     ]
   },
+  versus: {
+    title: 'Can’t I just drag it\ninto ChatGPT?',
+    lede: 'You can. If you ask about a picture now and then, that is all you need. Snippai is for people who take screenshots all day.',
+    chat: 'In a chat',
+    rows: [
+      {
+        name: 'What you capture',
+        chat: 'The window in front, or a picture you drag in',
+        snippai: 'Any area, a window, the whole screen, or a page as long as you can scroll'
+      },
+      {
+        name: 'Where the result goes',
+        chat: 'Into the conversation. You carry it back.',
+        snippai: 'Beside the capture. Copy it, save it for Excel, add it to your calendar, or let it replace the text you selected.'
+      },
+      {
+        name: 'Private info',
+        chat: 'Sent as it is, unless you cover it first',
+        snippai: 'Found and covered in one click before you send. Text and QR codes can be read on your own computer.'
+      },
+      {
+        name: 'Model',
+        chat: 'OpenAI’s',
+        snippai: 'ChatGPT, Claude, Gemini, DeepSeek and more, or one on your own computer'
+      },
+      {
+        name: 'When you don’t need AI',
+        chat: 'Not what it’s for',
+        snippai: 'Arrows, numbered steps, long screenshots, recordings, GIFs and pins'
+      }
+    ],
+    both: 'You don’t have to choose. Snippai can run on the ChatGPT plan you already have.',
+    link: 'Connect ChatGPT'
+  },
   yours: {
     title: 'It waits for you.',
     lede: 'Snippai reads your screen or selection only when you press the keys. A capture you ask about goes to the AI you chose. Usage statistics never include it.',
     rows: [
       {
         name: 'Model',
-        text: 'Works out of the box. Or connect any OpenAI-compatible provider with your own key, including one on your own machine.',
+        text: 'Sign in with ChatGPT, or use a key from almost any provider. A model on your own machine works too.',
         link: '/guide/ai-providers',
         linkText: 'Use your own AI'
       },
       {
-        name: 'Actions',
-        text: 'Every built-in mode is a prompt. Write your own, and it takes its place beside them.',
-        link: '/guide/recognition-modes#custom-actions',
-        linkText: 'Add an action'
+        name: 'Apps',
+        text: 'Every kind of result comes from an app. Describe the one you are missing, and AI builds it.',
+        link: '/guide/make-apps',
+        linkText: 'Make an app'
       },
-      { name: 'History', text: 'Off until you turn it on. Then it is kept on your device and never uploaded.' },
+      {
+        name: 'Private info',
+        text: 'Phone numbers, email addresses, card numbers and API keys can be covered on your computer before a capture is sent.',
+        link: '/guide/capture#hide-private-information',
+        linkText: 'How it works'
+      },
+      { name: 'Records', text: 'Off until you turn it on. Then it is kept on your device and never uploaded.' },
       { name: 'Keys', text: 'API keys are encrypted by your system’s secure storage and stay on your device.' },
       { name: 'Account', text: 'Optional. Every capture and recognition feature works without one.' }
     ]
   },
   end: {
-    title: 'Your turn.',
+    title: 'Snip anything.\nSolve everything.',
     lede: 'Install it, press the keys, draw a box.',
     install: 'How to install'
   },
@@ -373,7 +581,7 @@ export const en: Content = {
         name: 'Learn',
         links: [
           { text: 'Taking screenshots', href: '/guide/capture' },
-          { text: 'Recognition modes', href: '/guide/recognition-modes' },
+          { text: 'Apps', href: '/guide/recognition-modes' },
           { text: 'Settings', href: '/guide/settings' }
         ]
       },
@@ -390,6 +598,10 @@ export const en: Content = {
   }
 }
 
+/**
+ * House style for the Chinese homepage: no full stops (。), and headlines without
+ * line breaks. Clauses are joined with commas; `Say` wraps lines after them.
+ */
 export const zh: Content = {
   lang: 'zh-CN',
   home: '/zh/',
@@ -401,29 +613,37 @@ export const zh: Content = {
     download: '下载',
     menu: '主导航'
   },
+  apps: {
+    answer: { name: '回答', primary: '复制回答', secondary: '保存为 .md' },
+    text: { name: '文本', primary: '复制文字', secondary: '保存为 .txt' },
+    translate: { name: '翻译', primary: '复制译文' },
+    table: { name: '表格', primary: '复制表格', secondary: '保存为 Excel' },
+    formula: { name: '公式', primary: '复制 LaTeX', secondary: '保存为 SVG' },
+    code: { name: '代码', primary: '复制代码', secondary: '保存为文件' },
+    color: { name: '颜色', primary: '复制全部颜色', secondary: '复制为 CSS' },
+    calendar: { name: '日程', primary: '添加到日历', secondary: '复制日程' },
+    rewrite: { name: '改写', primary: '复制改写结果' }
+  },
   card: {
-    auto: '自动',
-    analyzing: '正在分析…',
-    reading: '正在读取选区…',
-    copy: '复制',
+    recognizing: '正在识别……',
+    reading: '正在读取选中文字……',
     copied: '已复制',
-    replace: '替换选区',
-    retry: '重试',
-    pin: '钉在屏幕上',
-    unpin: '取消钉图',
+    replace: '替换选中文字',
+    pin: '固定到屏幕',
+    unpin: '取消固定',
     close: '关闭',
-    nothing: '没有识别到内容。',
-    translateTo: ['翻译成', '简体中文']
+    nothing: '没有识别到内容'
   },
   hero: {
-    title: '所截，即所得。',
-    lede: 'Snippai 是内置 AI 的截图工具。框住你看到的内容，答案就出现在它旁边。',
-    ask: '试一下：在下面随便拖一个框。',
-    askTouch: '试一下：点一下下面任意一样东西。',
+    title: '自带答案的截图工具',
+    lede: '标注、录屏、长截图样样都有，需要译文、表格或解答时，结果就在截图旁边',
+    ask: '试一下：在这里随便拖一个框',
+    askTouch: '试一下：点一下这里的任意一样东西',
     download: '下载',
     downloadFor: '下载 {os} 版',
+    versus: '和 ChatGPT 有什么区别？',
     systems: 'macOS、Windows、Linux',
-    region: '可操作的演示。拖动框选一份材料，或在材料上按回车键截取。'
+    region: '可操作的演示：拖动框选一份材料，或在材料上按回车键截取'
   },
   objects: {
     menu: '截取法语菜单',
@@ -436,38 +656,38 @@ export const zh: Content = {
   snips: {
     menu: [
       {
-        mode: '翻译',
+        app: 'translate',
         body: {
           kind: 'text',
           text: '主菜\n传统白汁炖小牛肉  24\n黄油香煎龙利鱼配蒸土豆  32\n\n甜点\n苹果薄塔  10\n漂浮之岛（蛋奶酱配蛋白霜）  9'
         }
       },
-      { mode: '文本', body: { kind: 'text', text: MENU, lang: 'fr' } }
+      { app: 'text', body: { kind: 'text', text: MENU, lang: 'fr' } }
     ],
     formula: [
-      { mode: '公式', body: { kind: 'formula', latex: LATEX } },
+      { app: 'formula', body: { kind: 'formula', latex: LATEX } },
       {
-        mode: '解释',
+        app: 'answer',
         body: {
           kind: 'text',
-          text: '欧拉公式。e 的虚数次幂相当于沿单位圆转动：实部是角度的余弦，虚部是角度的正弦。'
+          text: '欧拉公式：e 的虚数次幂相当于沿单位圆转动，实部是角度的余弦，虚部是角度的正弦'
         }
       }
     ],
     code: [
       {
-        mode: '代码',
+        app: 'code',
         body: {
           kind: 'code',
           code: FLATTEN,
-          note: '一个递归生成器。它遍历嵌套列表，不管嵌套多深，都会按顺序逐个产出里面的值。'
+          note: '一个递归生成器，遍历嵌套列表，不管嵌套多深，都会按顺序逐个产出里面的值'
         }
       },
-      { mode: '文本', body: { kind: 'text', text: FLATTEN } }
+      { app: 'text', body: { kind: 'text', text: FLATTEN } }
     ],
     table: [
       {
-        mode: '表格',
+        app: 'table',
         body: {
           kind: 'table',
           head: ['Planet', 'Diameter, km', 'Gravity, m/s²', 'Moons'],
@@ -480,24 +700,24 @@ export const zh: Content = {
         }
       },
       {
-        mode: '解释',
+        app: 'answer',
         body: {
           kind: 'text',
-          text: '四颗内行星的对比。金星的大小和重力都和地球很接近。火星的直径约为地球的一半，重力和水星差不多。'
+          text: '四颗内行星的对比：金星的大小和重力都和地球很接近，火星的直径约为地球的一半，重力和水星差不多'
         }
       }
     ],
     geometry: [
       {
-        mode: '求解',
+        app: 'answer',
         body: {
           kind: 'answer',
-          steps: ['AB 是直径，所以 C 处的圆周角是直角：∠ACB = 90°。', '三角形内角和为 180°，所以 ∠ABC = 180° − 90° − 32°。'],
+          steps: ['AB 是直径，所以 C 处的圆周角是直角：∠ACB = 90°', '三角形内角和为 180°，所以 ∠ABC = 180° − 90° − 32°'],
           result: '∠ABC = 58°'
         }
       },
       {
-        mode: '文本',
+        app: 'text',
         body: {
           kind: 'text',
           text: 'AB is a diameter of the circle with centre O, and ∠CAB = 32°. Find ∠ABC.'
@@ -506,39 +726,103 @@ export const zh: Content = {
     ],
     error: [
       {
-        mode: '解释',
+        app: 'answer',
         body: {
           kind: 'text',
-          text: '5432 端口上没有服务在监听，这是 PostgreSQL 的默认端口，多半是数据库没有启动。先启动它，或检查连接字符串里的主机和端口。'
+          text: '5432 端口上没有服务在监听，这是 PostgreSQL 的默认端口，多半是数据库没有启动，先启动它，或检查连接字符串里的主机和端口'
         }
       },
-      { mode: '文本', body: { kind: 'text', text: ERROR } }
+      { app: 'text', body: { kind: 'text', text: ERROR } }
     ],
-    headline: [{ mode: '文本', body: { kind: 'text', text: '所截，即所得。' } }]
+    headline: [{ app: 'text', body: { kind: 'text', text: '自带答案的截图工具' } }]
+  },
+  tools: {
+    title: '大多数截图，用不上 AI',
+    lede: '所以 Snippai 先是一款好用的截图工具，画箭头、标序号、打码都不用连接模型，也不用登录',
+    hint: '选一个工具，直接在图上画',
+    hintTouch: '点一个工具，看看它的效果',
+    toolbar: '截图工具',
+    names: {
+      rectangle: '矩形',
+      ellipse: '椭圆',
+      line: '直线',
+      arrow: '箭头',
+      brush: '画笔',
+      highlighter: '荧光笔',
+      text: '文字',
+      counter: '序号',
+      spotlight: '聚光灯',
+      mosaic: '马赛克'
+    },
+    undo: '撤销',
+    clear: '清除',
+    long: '长截图',
+    record: '录屏',
+    recognize: '识别',
+    note: '我只买了一盏',
+    hide: '自动打码',
+    hidden: '已遮住 {n} 处，请检查有无遗漏',
+    facts: [
+      {
+        icon: 'hide',
+        name: '隐私信息，一键打码',
+        text: '手机号、卡号、密钥等在本机识别，不上传'
+      },
+      {
+        icon: 'copy',
+        name: '只要图片，就只给图片',
+        text: '选“仅截图”，图片直接进剪贴板，不发给 AI'
+      },
+      {
+        icon: 'text',
+        name: '文字和二维码，不用模型也能读',
+        text: '印刷的中文、英文、日文等，本机就能识别'
+      }
+    ],
+    order: {
+      picture: '一张截取的订单页面，数量有误',
+      title: '订单 20418',
+      placed: '3月14日下单',
+      arrives: '预计 3月18日至20日送达',
+      items: [
+        { name: '黄铜台灯', each: '单价 ¥268', qty: '× 2', price: '¥536' },
+        { name: '点阵笔记本', each: '单价 ¥32', qty: '× 1', price: '¥32' }
+      ],
+      total: ['合计', '¥568'],
+      to: '收货信息',
+      name: '林一',
+      address: '海港路 18 号',
+      details: [
+        { label: '手机', value: '138 0000 0147' },
+        { label: '邮箱', value: 'linyi@example.com' },
+        { label: '付款卡', value: '6222 0000 0000 0147' }
+      ]
+    }
   },
   see: {
-    title: '你看到的，和你得到的',
+    title: '需要答案时，按一下回车',
+    lede: 'Snippai 会看你截到了什么，给出能直接用的结果，再按一下回车就复制好了',
     from: '你看到的',
     to: '你得到的',
     rows: [
-      ['一个公式', 'LaTeX'],
-      ['一张表格', 'Excel 文件'],
-      ['一份法语菜单', '你的语言'],
-      ['一道难题', '解题过程'],
-      ['一条报错', '问题出在哪'],
-      ['视频里的代码', '它怎么工作'],
-      ['一张海报', '日历里的日程'],
-      ['一份设计稿', '它的配色'],
-      ['禁止复制的页面', '纯文本']
+      { app: 'formula', from: '一个公式', to: 'LaTeX' },
+      { app: 'table', from: '一张表格', to: 'Excel 文件' },
+      { app: 'translate', from: '一份法语菜单', to: '你的语言' },
+      { app: 'answer', from: '一道难题', to: '解题过程' },
+      { app: 'code', from: '视频里的代码', to: '能粘贴的代码' },
+      { app: 'calendar', from: '一张海报', to: '日历里的日程' },
+      { app: 'color', from: '一份设计稿', to: '它的配色' },
+      { app: 'qr', from: '一个二维码', to: '里面的链接' },
+      { app: 'text', from: '禁止复制的页面', to: '纯文本' }
     ]
   },
   one: {
-    title: '截一次，\n答案都在里面。',
-    lede: '自动模式会判断你截到了什么，用合适的形式回答，之后随时可以切换。同一张海报，可以是译文、日程、配色，也可以是纯文本。',
+    title: '截一次，全都有',
+    lede: '同一张海报，译文、日程、配色、文本随时切换',
     poster: '一张被截取的日语展览海报',
     results: [
       {
-        mode: '翻译',
+        app: 'translate',
         spots: 'title',
         body: {
           kind: 'text',
@@ -546,19 +830,20 @@ export const zh: Content = {
         }
       },
       {
-        mode: '日历',
+        app: 'calendar',
         spots: 'date',
         body: {
           kind: 'event',
           month: '3月',
           day: '12',
+          start: '20270312T183000',
           title: '开幕讲座：光与留白',
           when: '2027年3月12日 星期五 18:30',
           where: '水边美术馆，京都'
         }
       },
       {
-        mode: '颜色',
+        app: 'color',
         spots: 'color',
         body: {
           kind: 'colors',
@@ -572,88 +857,147 @@ export const zh: Content = {
           ]
         }
       },
-      { mode: '文本', spots: 'text', body: { kind: 'text', text: POSTER, lang: 'ja' } },
+      { app: 'text', spots: 'text', body: { kind: 'text', text: POSTER, lang: 'ja' } },
       {
-        mode: '图像',
+        app: 'answer',
         spots: 'image',
         body: {
           kind: 'text',
-          text: '一张灯光装置展的海报。层层嵌套的矩形从紫色、绯红渐变到浅桃色，像一扇从背后被照亮的门。日文标题以厚重的明朝体竖排在右侧。'
+          text: '一张灯光装置展的海报：层层嵌套的矩形从紫色、绯红渐变到浅桃色，像一扇从背后被照亮的门，日文标题以厚重的明朝体竖排在左侧'
         }
       }
     ]
   },
   long: {
-    title: '继续往下滑。',
-    lede: '你正在拍一张长截图。页面一边滚动，Snippai 一边把它拼成一整张图。',
+    title: '继续往下滑',
+    lede: '你正在拍一张长截图，页面一边滚动，Snippai 一边把它拼成一整张图',
+    ready: '滚动页面，开始截取',
+    capturing: '正在截取',
+    scrolling: '正在自动滚动',
+    paused: '已暂停 · 可手动滚动',
+    done: '从头到尾，一整张图',
     auto: '自动滚动',
     pause: '暂停',
     resume: '继续',
-    image: '一整张图'
+    image: '完成'
+  },
+  rec: {
+    title: '会动的，就录下来',
+    lede: '区域、窗口或整个屏幕都能录，也能录入麦克风的声音，60 秒以内的录屏还能转成 GIF',
+    picture: '循环播放的海上日落',
+    start: '开始录制',
+    pause: '暂停',
+    resume: '继续',
+    finish: '完成',
+    discard: '放弃录制',
+    saved: '已保存到 {folder}/Snippai',
+    folders: ['影片', '视频'],
+    gif: '转为 GIF',
+    gifSaved: 'GIF 已保存在录屏旁边',
+    again: '再录一次'
   },
   place: {
-    title: '能选中，就不用截。',
-    lede: '本来就能选中的文字，不必先截图。结果会直接放回原来的位置。',
-    again: '再试一个',
+    title: '能选中，就不用截',
+    lede: '本来就能选中的文字，不必先截图，一键就能用结果换掉原文，不用复制粘贴',
     cases: [
       {
-        mode: '翻译',
+        app: 'translate',
         sourceLang: 'en',
         source: ENGLISH_SOURCE,
-        result: '这段话原本是英文。选中它，按下快捷键，译文就直接换掉了原文。不用复制，不用粘贴，也不用再开一个标签页。',
+        result: '这段话原本是英文，选中它，按下快捷键，译文就直接换掉了原文，不用复制，不用粘贴，也不用再开一个标签页',
         replaces: true
       },
       {
-        mode: '改写',
+        app: 'rewrite',
         source: '那个我觉得吧咱们这周的会是不是可以考虑往后挪一挪，感觉大家这周都挺忙的，可能也不一定都能来',
         result: '这周大家都比较忙，不一定都能到场，会议可以往后挪一挪吗？',
         replaces: true
       },
       {
-        mode: '解释',
-        source: '被许可人应就其使用本作品所引起的一切索赔，向许可人作出赔偿并使其免受损害。',
-        result: '如果有人因为你使用这件作品的方式提出索赔，费用由你承担，授权给你的人不用负责。',
+        app: 'answer',
+        source: '被许可人应就其使用本作品所引起的一切索赔，向许可人作出赔偿并使其免受损害',
+        result: '如果有人因为你使用这件作品的方式提出索赔，费用由你承担，授权给你的人不用负责',
         replaces: false
       }
     ]
   },
   pin: {
-    title: '钉住它，\n它就不走了。',
-    lede: '任何截图都可以浮在其他窗口上面，方便你边看边做。钉住这一张，它会一直跟着你往下读。',
+    title: '固定住，一直在',
+    lede: '任何截图都能留在其他窗口上面，方便边看边做，把这一张固定住，它会跟着你往下读',
     sheet: '快捷键',
-    pinned: '已钉住，接着往下看。',
+    pinned: '已固定，接着往下看',
     keys: [
       { name: '区域截图', key: 'A' },
       { name: '全屏截图', key: 'F' },
       { name: '处理选中文字', key: 'Space' },
-      { name: '钉住当前截图', key: 'P' },
-      { name: '隐藏或显示钉图', key: 'H' }
+      { name: '固定当前截图', key: 'P' },
+      { name: '隐藏或显示固定的截图', key: 'H' }
     ]
   },
+  versus: {
+    title: '直接把截图拖进 ChatGPT\u00a0不行吗？',
+    lede: '可以，如果只是偶尔问一张图，用它就够了，Snippai 适合每天都要截图的人',
+    chat: '在聊天窗口里',
+    rows: [
+      {
+        name: '能截什么',
+        chat: '最前面的那个窗口，或你拖进去的图片',
+        snippai: '任意区域、窗口、整个屏幕，或一整页滚动长图'
+      },
+      {
+        name: '结果在哪',
+        chat: '在对话里，要自己搬回来',
+        snippai: '就在截图旁边，可复制、存 Excel、加日历、替换原文'
+      },
+      {
+        name: '隐私信息',
+        chat: '原样发出去，除非你先自己遮住',
+        snippai: '发送前一键打码，文字和二维码还能在本机识别'
+      },
+      {
+        name: '用哪个模型',
+        chat: 'OpenAI 的模型',
+        snippai: 'ChatGPT、Claude、Gemini、DeepSeek 等，或本机模型'
+      },
+      {
+        name: '不需要 AI 时',
+        chat: '它不是做这个的',
+        snippai: '标注、长截图、录屏、GIF、固定到屏幕，照样能用'
+      }
+    ],
+    both: '不用二选一：Snippai 能直接用你现有的 ChatGPT 套餐',
+    link: '连接 ChatGPT'
+  },
   yours: {
-    title: '你不按，它不动。',
-    lede: 'Snippai 只在你按下快捷键时读取屏幕或选中的文字。需要识别的截图会发给你选择的 AI，使用统计里不会包含它。',
+    title: '你不按，它不动',
+    lede: '只在按下快捷键时读取屏幕或选中文字，需要识别的截图会发给你选择的 AI，使用统计里不包含截图',
     rows: [
       {
         name: '模型',
-        text: '开箱即用。也可以用自己的密钥接入任何 OpenAI 兼容服务，包括跑在你自己电脑上的模型。',
+        text: '登录 ChatGPT 就能用，也可以填入其他服务商的密钥，或连接本机模型',
         link: '/zh/guide/ai-providers',
         linkText: '使用自己的 AI'
       },
       {
-        name: '动作',
-        text: '每个内置模式都是一条 Prompt。写一条自己的，它就会和内置模式排在一起。',
-        link: '/zh/guide/recognition-modes#自定义动作',
-        linkText: '添加动作'
+        name: '应用',
+        text: '每种结果都来自一个应用，缺哪一种，描述一下，AI 就会做出来',
+        link: '/zh/guide/make-apps',
+        linkText: '创建应用'
       },
-      { name: '历史', text: '默认关闭。打开后也只保存在你的设备上，不会上传。' },
-      { name: '密钥', text: 'API 密钥由系统的安全存储加密，只留在你的设备上。' },
-      { name: '账户', text: '可有可无。不登录也能使用全部截图和识别功能。' }
+      {
+        name: '隐私信息',
+        text: '截图发送前，可以先在本机遮住手机号、邮箱、卡号和密钥',
+        link: '/zh/guide/capture#隐藏隐私信息',
+        linkText: '了解详情'
+      },
+      { name: '记录', text: '默认关闭，打开后也只保存在你的设备上，不会上传' },
+      { name: '密钥', text: 'API 密钥由系统的安全存储加密，只留在你的设备上' },
+      { name: '账户', text: '可有可无，不登录也能使用全部截图和识别功能' }
     ]
   },
   end: {
-    title: '轮到你了。',
-    lede: '装好，按下快捷键，画一个框。',
+    title: '所截，即所得',
+    lede: '装好，按下快捷键，画一个框',
     install: '安装方法'
   },
   footer: {
@@ -670,7 +1014,7 @@ export const zh: Content = {
         name: '使用',
         links: [
           { text: '截图', href: '/zh/guide/capture' },
-          { text: '识别模式', href: '/zh/guide/recognition-modes' },
+          { text: '应用', href: '/zh/guide/recognition-modes' },
           { text: '设置', href: '/zh/guide/settings' }
         ]
       },
@@ -683,6 +1027,6 @@ export const zh: Content = {
         ]
       }
     ],
-    license: 'Snippai，支持 macOS、Windows 和 Linux。'
+    license: '支持 macOS、Windows 和 Linux'
   }
 }

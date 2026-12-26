@@ -2,8 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Content } from '../content'
 import { reducedMotion, tween, useInView, wait } from '../use'
+import AppIcon from '../parts/AppIcon.vue'
 import Keys from '../parts/Keys.vue'
 import ResultCard from '../parts/ResultCard.vue'
+import Say from '../parts/Say.vue'
 
 /**
  * Text actions, shown on the page's own words: the paragraph is selected,
@@ -24,7 +26,7 @@ const current = computed(() => props.t.place.cases[index.value])
 const text = computed(() => (phase.value === 'replaced' ? current.value.result : current.value.source))
 const cut = computed(() => Math.round(text.value.length * swept.value))
 const results = computed(() =>
-  phase.value === 'result' ? [{ mode: current.value.mode, body: { kind: 'text' as const, text: current.value.result } }] : null
+  phase.value === 'result' ? [{ app: current.value.app, body: { kind: 'text' as const, text: current.value.result } }] : null
 )
 
 let run = 0
@@ -85,11 +87,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="place" data-nav="light">
+  <section id="place" class="place t-light" data-nav="light">
     <div class="sn-wrap">
-      <div class="copy">
-        <h2 class="sn-h2">{{ t.place.title }}</h2>
-        <p class="sn-lede">{{ t.place.lede }}</p>
+      <div class="sn-pair">
+        <h2 class="sn-h2"><Say :text="t.place.title" /></h2>
+        <p class="sn-lede"><Say :text="t.place.lede" /></p>
       </div>
 
       <div ref="stage" class="stage">
@@ -115,15 +117,16 @@ onMounted(() => {
         <div class="tabs" role="group">
           <button
             v-for="(item, n) in t.place.cases"
-            :key="item.mode"
+            :key="item.app"
             type="button"
+            class="sn-sq"
             :aria-pressed="n === index"
             @click="play(n)"
           >
-            {{ item.mode }}
+            <AppIcon :app="item.app" :size="22" />{{ t.apps[item.app].name }}
           </button>
         </div>
-        <Keys letter="Space" :class="{ pressed }" />
+        <Keys big letter="Space" :pressed="pressed" />
       </div>
     </div>
   </section>
@@ -131,16 +134,8 @@ onMounted(() => {
 
 <style scoped>
 .place {
-  --mute: #5c5c66;
-  background: #fff;
-  color: #0b0b0e;
-  padding-block: clamp(110px, 12vw, 180px);
-}
-.copy {
-  display: grid;
-  grid-template-columns: 1fr minmax(280px, 380px);
-  align-items: end;
-  gap: 24px 48px;
+  --ground: #fff;
+  padding-block: clamp(96px, 11vw, 168px);
 }
 .stage {
   position: relative;
@@ -151,7 +146,7 @@ onMounted(() => {
 .para {
   max-width: 24em;
   margin: 0;
-  font-size: clamp(27px, 3.5vw, 50px);
+  font-size: clamp(26px, 3.2vw, 46px);
   font-weight: 500;
   line-height: 1.32;
   letter-spacing: -0.028em;
@@ -159,7 +154,7 @@ onMounted(() => {
 }
 .para:lang(ja) {
   max-width: 28em;
-  font-size: clamp(25px, 3.1vw, 45px);
+  font-size: clamp(24px, 2.9vw, 42px);
   line-break: strict;
   word-break: auto-phrase;
 }
@@ -168,8 +163,12 @@ onMounted(() => {
   letter-spacing: 0;
   line-height: 1.5;
 }
+.sn:lang(zh) .para:not(:lang(en)) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 mark {
-  background: #b5d7ff;
+  background: #bcd8f7;
   color: inherit;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -187,51 +186,40 @@ mark {
   justify-content: space-between;
   gap: 18px;
   padding-top: 24px;
-  border-top: 1px solid rgba(11, 11, 14, 0.14);
-  --key-bg: #f1f1f3;
-  --key-line: rgba(11, 11, 14, 0.14);
-  font-size: 15px;
-}
-.keys :deep(kbd) {
-  transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    transform 120ms ease;
-}
-.pressed :deep(kbd) {
-  background: #0b0b0e;
-  color: #fff;
-  transform: translateY(1px) scale(0.96);
+  border-top: 1px solid var(--line);
+  --cap: 44px;
 }
 .tabs {
   display: flex;
-  gap: 4px;
-  margin-left: -16px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 17px;
+  corner-shape: superellipse(1.45);
+  background: var(--sunken);
 }
 .tabs button {
-  height: 38px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: #5c5c66;
-  font: 500 16px var(--sans);
-  cursor: pointer;
-  transition: background-color 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 9px;
+  border-radius: 14px;
+  color: var(--ink2);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 180ms;
 }
 .tabs button:hover {
-  color: #0b0b0e;
+  color: var(--ink);
 }
 .tabs button[aria-pressed='true'] {
-  background: #0b0b0e;
-  color: #fff;
+  background: var(--surface);
+  box-shadow: 0 0 0 0.5px var(--line2), 0 1px 2px rgba(3, 18, 42, 0.12);
+  color: var(--ink);
 }
 @media (max-width: 767px) {
-  .copy {
-    grid-template-columns: 1fr;
-  }
-  .tabs {
-    margin-left: 0;
+  .stage {
+    min-height: 520px;
   }
 }
 </style>

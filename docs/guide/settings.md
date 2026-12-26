@@ -1,102 +1,93 @@
 # Settings
 
-Open **Settings** from the gear icon in the main window. Settings are grouped into five tabs: **General**, **Shortcuts**, **Actions**, **LLM Providers**, and **About**.
+Click **Settings** in the sidebar of the main window. Its parts are **General**, **Appearance**, **Frame**, **Shortcuts**, **Models**, and **About**, and on macOS also **Permissions**. Changes take effect immediately and don't need to be saved.
+
+[Apps](/guide/recognition-modes) are managed on a separate page. Click **Apps** in the sidebar to open it.
 
 ## General
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| **Show Results Next to the Capture** | After an area screenshot, shows a movable screenshot and floating result card; the card stays beside the image where space permits, or overlays it when needed | On |
-| **Close on Outside Click** | Clicking outside the screenshot and result card closes an unpinned capture. Pinned captures stay visible; available when floating results are enabled | On |
-| **Auto Copy to Clipboard** | Copies every screenshot to the clipboard the moment you take it | On |
-| **Auto Copy Result** | Copies the recognized text to the clipboard when analysis finishes | Off |
-| **Save Screenshot History** | Keeps screenshots and results on this device | Off |
-| **Simultaneous Recognitions** | How many captures are analyzed at once (1–5) | 2 |
-| **Default Confirm Action** | What the capture toolbar's confirm button and Enter do: capture and recognize, or capture only | Capture and recognize |
-| **Auto Start** | Starts Snippai in the background at login, so the screenshot shortcut always works | Off |
-| **Horizontal Layout** | Shows screenshot and result side by side instead of stacked | On |
-| **Hidden from Screen Capture** | Hides Snippai's windows from screen recordings and other apps' screenshots | Off |
-| **Use System Screenshot Tool** | Uses the native macOS snipping UI instead of Snippai's own overlay; long screenshots need the overlay | Off (macOS only) |
-| **Start Auto Scroll After Selection** | Starts a long screenshot scrolling as soon as the area is selected, instead of waiting for the **Auto-scroll** button | Off |
-| **Auto Scroll Speed** | How fast Snippai scrolls during a long screenshot: Slow, Normal, Fast | Normal |
-| **UI Language** | Interface language: English, Español, 日本語, 한국어, 简体中文, 繁體中文 | System language |
-| **AI answer language** | The language results, explanations and translations use by default. You can also change it from the **Answer in …** chip in a result; see [Answer language](/guide/recognition-modes#answer-language) | Your UI language |
+| **When you confirm a capture** | The action performed by the confirm button, **Enter** and a double-click: capture and recognize, or capture only. **Ctrl/⌘ + Enter** performs the other action | Capture and recognize |
+| **Hide Snippai while capturing** | Hides the main window while you capture. When turned off, the window stays where it is and can be captured, for example to share the interface or ask for help | On |
+| **Use system screenshot tool** | Uses the macOS screenshot interface instead of Snippai's overlay. Long screenshots require Snippai's overlay | Off (macOS only) |
+| **Start scrolling automatically** | Starts scrolling as soon as the area for a long screenshot is selected, without clicking **Auto-scroll** | Off |
+| **Scroll speed** | How fast a long screenshot scrolls: slow, normal or fast | Normal |
+| **Show the result beside the capture** | Shows the result on the screen, next to the capture. When turned off, results open in the main window | On |
+| **Close when clicking outside** | Closes the capture and its result when you click anywhere else. Pinned captures are not affected | On |
+| **Copy automatically** | The content copied to the clipboard automatically: off, the capture, or the result | The capture |
+| **Simultaneous recognitions** | The maximum number of captures recognized at the same time (1–5) | 2 |
+| **Keep records** | Keeps captures, texts and results in your [records](/guide/capture#records) on this device | Off |
+| **Delete all records** | Deletes every capture, text and result on this device | |
+| **Hide private info before sending** | [Covers private information](/guide/capture#hide-private-information) before a capture is sent to AI or to an app that uses the network. Works on your computer; something can be missed | Off |
+| **Interface language** | English, Español, 日本語, 한국어, 中文（简体）, 中文（繁體） | System |
+| **AI answer language** | The language of answers, explanations and translations unless you choose another; see [Answer language](/guide/recognition-modes#answer-language) | Same as the interface language |
+| **Open at login** | Starts Snippai in the background when you log in, so shortcuts are always available | Chosen at the end of the first-run guide |
+| **Hide Snippai from screen recordings** | Excludes Snippai's windows from recordings and screenshots made by other apps | Off |
+| **Allow other agents to capture the screen** | Turns on the [MCP server](/guide/capture#share-a-region-with-an-mcp-client) for AI agents on this computer. The clients you add can capture the whole screen without asking you | Off |
 
-## Managing Apps
+## Appearance
 
-With **Apps** on, each result is shown by an App of its own. The list below the switch holds the Apps you installed and, under **Apps that ship with Snippai**, the built-in ones.
+- **Theme**: **Light**, **Dark**, or **System**.
+- **Accent color**: the color of the corners around a capture, of pins and of highlights. It is yellow by default. Pick one of the presets, or use **Custom color** to choose any color or enter its code.
+- **Reduce motion**: captures and cards appear without movement, and the light around a capture remains still, which reduces system resource usage. Off by default. If the equivalent system setting is turned on, Snippai follows it.
 
-- **Turn one App off** with its switch. Results it would show use the earlier result view, Auto stops offering its tools, and it can no longer reach the network. Its data and settings are kept for when you turn it back on.
-- **Settings** opens the choices an App offers, such as the preferred color format of the Color App. A change applies at once, also to a result that is showing.
-- **Uninstall** removes an App you installed together with everything it stored.
-- An installed App that cannot run stays in the list with the reason, for example that it needs a newer Snippai.
+The accent color is used in the main window, in the results on your screen and while you select an area.
 
-Installing a package whose App you already have replaces it. Snippai first shows both versions and which permissions are new. The new version takes over the App's data, settings and allowed addresses.
+## Frame
 
-If an App fails to load, its error is shown with a **Try again** button; a result that Snippai can also show without the App stays readable.
+The [frame](/guide/capture#frame) around screenshots you copy or save: **Viewfinder** (the default), **Film**, **Strip**, or **None** to turn it off. The picture at the top shows how it looks with your choices.
 
-## App Creator and permissions
+| Add the frame to | What it is | Default |
+|------------------|------------|---------|
+| **Copied screenshots** | Every screenshot that is copied, the automatic copy after each capture included | On |
+| **Saved screenshots** | Every screenshot you save as a file | On |
 
-An App receives arguments from Snippai’s recognition tools; it cannot start a screenshot. If you make an App that needs the internet, declare just the HTTPS destinations it needs in `permissions.network` and use `snippai.fetch(url)` in its view. The first request asks for permission. Native `window.fetch` and `XMLHttpRequest` do not have network access inside the App. Handle denial or a failed response without sending the data elsewhere. An offline App needs no network permission.
+| Shown on the frame | What it is | Default |
+|--------------------|------------|---------|
+| **Date**, **Time** | When the capture was taken | Date on, time off |
+| **Image size** | The width and height of the picture in pixels | On |
+| **App name** | The app you captured. Left out when the selection covers several windows | Off |
+| **Window title** | The title of that window. It may contain the name of a file or a web page, also when you did not select that part | Off |
+| **AI caption** | A short line your model writes for each picture. The screenshot is sent to the model you use every time one is copied, automatically or by you, or saved with a frame. The automatic copy when you choose **Edit** gets no caption and is not sent | Off |
 
-An App can offer its own settings by listing them in `manifest.json`. Snippai draws the controls and saves the choices; the view reads them from `snippai.settings` and is told about changes through `snippai.onSettingsChange(listener)`:
-
-```json
-"settings": [
-  { "key": "showNotes", "type": "boolean", "title": "Show notes", "default": true },
-  { "key": "rows", "type": "number", "title": "Rows", "min": 1, "max": 50, "integer": true, "default": 10 },
-  { "key": "prefix", "type": "text", "title": "Prefix", "maxLength": 20, "default": "" },
-  {
-    "key": "unit", "type": "select", "title": { "en": "Unit", "zh": "单位" },
-    "options": [{ "value": "cm", "title": "cm" }, { "value": "in", "title": "Inches" }],
-    "default": "cm"
-  }
-]
-```
-
-Every setting needs a default. Values are stored unencrypted on your device, so do not use a setting for a password or an API key.
+On Linux, the app name and the window title are read only for the active window, and require X11 and `xdotool`. When something doesn't fit or isn't known, it is left out.
 
 ## Shortcuts
 
-Each global shortcut — area screenshot, fullscreen screenshot, selected text, pin to screen, hide/show sticky notes — can be re-recorded, reset to default, or disabled entirely. The selected text shortcut opens [Text Quick Actions](/guide/capture#text-quick-actions). For clipboard text or images, press **Ctrl/⌘ + V** in the Snippai main window; this is not a global shortcut, so it never interferes with pasting in other apps.
+Every global shortcut can be changed, restored to its default or turned off: capture an area, capture the whole screen, process selected text, pin the current capture, and hide or show pinned captures.
 
-To change one:
+To change one, click it and press the new keys. They must include at least one modifier (**Ctrl**, **Alt**, **Shift**, or **⌘**). Snippai tells you when the keys are already used for something else in Snippai or belong to the system.
 
-1. Click the shortcut field (or **Record**).
-2. Press the key combination you want. It must include at least one modifier key (**Ctrl**, **Alt**, **Shift**, or **⌘**).
-3. Save your settings.
+You can also assign a shortcut to an individual app on the [Apps](/guide/recognition-modes#manage-your-apps) page.
 
-Snippai warns you if the combination collides with another Snippai shortcut or looks like a system shortcut.
+In the Snippai main window, **Ctrl/⌘ + V** processes the text or image on the clipboard. This is not a global shortcut, so it doesn't affect pasting in other apps.
 
-## Actions
+## Models
 
-Manage the actions offered for screenshots and text — the built-in [recognition modes](/guide/recognition-modes) and your own:
+Connect the AI models Snippai uses: sign in with ChatGPT or OpenRouter, add an API key, or turn on the free **Snippai** model, which is off by default. See [Connect a Model](/guide/ai-providers).
 
-- **Show or hide** any action, or **edit** it: change its name and prompt, and choose:
-  - **Applies to** — **Image** (screenshots), **Text** (selected or pasted text), or both.
-  - **Result** — **Answer** shows the result on its own; **Replace text** is meant to replace the source text, so on selected text the card offers **Replace selection**.
-  - **Output format** — **Plain text**, **LaTeX**, **Table**, **Code**, **Calendar (.ics)**, or **Color**, which decides how the result is displayed.
-- **Add action** — create your own action. See [Recognition Modes → Custom actions](/guide/recognition-modes#custom-actions).
-- **Restore defaults** — brings back the built-in actions without touching your custom ones.
+**Model for creating apps** sets another model for [creating apps with AI](/guide/make-apps#create-with-ai) than for recognition. Creating an app involves writing code, so a more capable model is recommended.
 
-Prompts can use the template variables <code v-pre>{{answerLanguage}}</code> (your answer language) and <code v-pre>{{targetLanguage}}</code> (the translation target language). Custom prompts from earlier versions are kept as image-only actions.
+New API keys and your ChatGPT sign-in are encrypted and kept on your device when your system's secure storage is available. When it is not, they last only for the current session and you enter the key or sign in again after a restart; Snippai says so on the page.
 
-## LLM Providers
+Keys saved by older versions stay where they are until they can be moved to secure storage. Until then, changes to other settings are not written to the settings file either.
 
-Connect your own AI providers and models. Covered in detail in [Use Your Own AI Models](/guide/ai-providers).
+## Permissions
 
-New API keys are saved securely on your device when your system's secure storage is available. If secure storage is unavailable, a new key is kept only for the current session; Snippai shows this before you save. Enter it again after restarting the app.
+Only on macOS. Shows whether Snippai may use each of the two permissions, and leads to the switch in System Settings for one that is missing:
 
-Keys saved by older versions stay in their previous local storage until secure migration succeeds. Changes to other settings are not written to the settings file until migration succeeds.
+- **Screen capture** — needed for every capture. The screen is read only when you capture.
+- **Accessibility** — needed to process selected text and to scroll automatically in long screenshots.
 
 ## Content privacy
 
-Your source text or screenshot is sent to the AI provider you choose to produce a result. Usage statistics do not include screenshots, source text, or results. These content areas are also masked in error-reporting session replay.
+Your capture or source text is sent to the AI provider you choose to produce a result, and to write a caption when **AI caption** is on in [Frame](#frame). With **Hide private info before sending** on, private information in a capture is covered first. [Apps that work on your computer](/guide/recognition-modes#without-a-model) and [screen recordings](/guide/capture#screen-recording) send nothing. Usage statistics do not include captures, source text or results. These areas are also masked in error-reporting session replay.
 
 ## About
 
-Shows the app version and build ID (click to copy — useful when reporting an issue).
+Shows the version and the build ID. Click the build ID to copy it, which helps when you report an issue. Click **View again** to open the [first-run guide](/guide/getting-started#_2-follow-the-guide) once more.
 
 ## Where settings live
 
-Settings are stored locally on your device. Some changes (for example shortcuts) may ask you to restart the app to take full effect.
+Settings are stored only on your device.

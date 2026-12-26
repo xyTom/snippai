@@ -2,8 +2,8 @@ Fonts used by the Snippai homepage. All are licensed under the SIL Open Font
 License 1.1 (full text below). Files are subsets of the originals; the poster
 and menu fonts contain only the glyphs those pieces use.
 
-instrument-sans.woff2        Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
-jetbrains-mono.woff2         Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+geist.woff2                  Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+geist-mono.woff2             Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 stix.woff2, stix-italic.woff2  Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
 bodoni-menu*.woff2           Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
 mincho-poster.woff2          Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)

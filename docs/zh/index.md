@@ -2,8 +2,8 @@
 # 首页在 .vitepress/theme/landing 中实现，文案在 content.ts。
 layout: false
 title: Snippai
-titleTemplate: 所截，即所得
-description: Snippai 是内置 AI 的截图工具。框住你看到的内容，答案就出现在它旁边。支持 macOS、Windows 和 Linux。
+titleTemplate: 自带答案的截图工具
+description: 自带答案的截图工具，标注、录屏、长截图样样都有，需要译文、表格或解答时，结果就在截图旁边，支持 macOS、Windows 和 Linux
 ---
 
 <script setup>

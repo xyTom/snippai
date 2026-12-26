@@ -38,7 +38,7 @@
 }
 pre {
   margin: 0;
-  font-family: 'Snippai Mono', ui-monospace, monospace;
+  font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 17px;
   line-height: 1.68;
 }
