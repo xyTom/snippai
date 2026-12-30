@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Content } from '../content'
-import { clamp, useScrollFrame } from '../use'
+import { trip } from '../trip'
+import { clamp, travel, useScrollFrame } from '../use'
 import DeepSea from '../materials/DeepSea.vue'
 import FocusCorners from '../parts/FocusCorners.vue'
 import Icon from '../parts/Icon.vue'
@@ -15,8 +16,9 @@ import Say from '../parts/Say.vue'
 const props = defineProps<{ t: Content }>()
 
 const root = ref<HTMLElement | null>(null)
-/** Share of the page captured so far. It never shrinks: frames are kept. */
-const taken = ref(0)
+/** The part of the page captured so far, as shares of its height. Frames are kept, whichever way it is scrolled. */
+const part = ref({ from: 0, to: 0 })
+const taken = computed(() => part.value.to - part.value.from)
 /** Share of the page at the lower edge of the window now. */
 const now = ref(0)
 const size = ref({ w: 1440, h: 5200, view: 900 })
@@ -40,15 +42,26 @@ const status = computed(() => {
   return taken.value > 0.2 ? capturing : ready
 })
 
-useScrollFrame(() => {
+/** Frames that meet. They are what is captured once one of them has filled the window. */
+let frames = { from: 0, to: 0, full: false }
+
+function capture() {
   const el = root.value
   if (!el) return
   const rect = el.getBoundingClientRect()
   size.value = { w: el.clientWidth, h: el.offsetHeight, view: window.innerHeight }
+  const upper = clamp(-rect.top / rect.height, 0, 1)
   now.value = clamp((window.innerHeight - rect.top) / rect.height, 0, 1)
-  if (rect.top > window.innerHeight) return
-  if (rect.top <= 1) taken.value = Math.max(taken.value, now.value)
-})
+  // On the way to somewhere else, or not on screen.
+  if (trip.on || now.value <= upper) return
+  const { from, to, full } = frames
+  if (upper <= to && now.value >= from) frames = { from: Math.min(from, upper), to: Math.max(to, now.value), full }
+  else frames = { from: upper, to: now.value, full: false }
+  frames.full ||= rect.top <= 1 && rect.bottom >= window.innerHeight - 1
+  if (frames.full) part.value = frames
+}
+useScrollFrame(capture)
+watch(() => trip.on, capture)
 
 /* Auto-scroll. As in the app, moving the mouse hands control back at once. */
 let frame = 0
@@ -57,6 +70,7 @@ let moved = 0
 
 function tick(time: number) {
   if (!auto.value || !root.value) return
+  if (trip.on) return stop(true)
   const step = Math.min(time - last, 40) * 0.62
   last = time
   window.scrollBy({ top: step, behavior: 'instant' })
@@ -108,17 +122,28 @@ onBeforeUnmount(() => {
 
         <!-- The image so far -->
         <div class="strip" :class="{ done, empty: !taken }" aria-hidden="true">
-          <div class="film" :style="{ width: `${strip.width}px`, height: `${strip.height * taken}px` }">
+          <div
+            class="film"
+            :style="{
+              width: `${strip.width}px`,
+              height: `${strip.height * taken}px`,
+              transform: `translateY(${strip.height * part.from}px)`
+            }"
+          >
             <div
               class="mini"
-              :style="{ width: `${size.w}px`, height: `${size.h}px`, transform: `scale(${strip.scale})` }"
+              :style="{
+                width: `${size.w}px`,
+                height: `${size.h}px`,
+                transform: `translateY(${-strip.height * part.from}px) scale(${strip.scale})`
+              }"
             >
               <DeepSea :zh="t.lang !== 'en'" />
             </div>
             <span
               class="window"
               :style="{
-                top: `${strip.height * now - strip.scale * size.view}px`,
+                top: `${strip.height * (now - part.from) - strip.scale * size.view}px`,
                 height: `${strip.scale * size.view}px`
               }"
             />
@@ -134,7 +159,9 @@ onBeforeUnmount(() => {
           <button v-if="!done" type="button" class="auto sn-sq" @click="toggle">
             <Icon :name="auto ? 'pause' : 'play'" />{{ auto ? t.long.pause : paused ? t.long.resume : t.long.auto }}
           </button>
-          <a class="ok sn-sq" href="#record" :class="{ early: !done }">{{ t.long.image }}<span aria-hidden="true">↵</span></a>
+          <button type="button" class="ok sn-sq" :class="{ early: !done }" @click="travel('record')">
+            {{ t.long.image }}<span aria-hidden="true">↵</span>
+          </button>
         </div>
       </div>
     </div>

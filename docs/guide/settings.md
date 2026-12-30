@@ -22,6 +22,7 @@ Click **Settings** in the sidebar of the main window. Its parts are **General**,
 | **Interface language** | English, Español, 日本語, 한국어, 中文（简体）, 中文（繁體） | System |
 | **AI answer language** | The language of answers, explanations and translations unless you choose another; see [Answer language](/guide/recognition-modes#answer-language) | Same as the interface language |
 | **Open at login** | Starts Snippai in the background when you log in, so shortcuts are always available | Chosen at the end of the first-run guide |
+| **Update apps automatically** | Installs new versions from the [app market](/guide/recognition-modes#app-market) when they ask for no new permissions | On |
 | **Hide Snippai from screen recordings** | Excludes Snippai's windows from recordings and screenshots made by other apps | Off |
 
 ## Appearance
@@ -63,7 +64,7 @@ In the Snippai main window, **Ctrl/⌘ + V** processes the text or image on the 
 
 ## Models
 
-Connect the AI models Snippai uses: sign in with ChatGPT or OpenRouter, add an API key, or turn on the free **Snippai** model, which is off by default. See [Connect a Model](/guide/ai-providers).
+Connect the AI models Snippai uses: sign in with ChatGPT or OpenRouter, add an API key, or run a model on your computer. See [Connect a Model](/guide/ai-providers).
 
 **Model for creating apps** sets another model for [creating apps with AI](/guide/make-apps#create-with-ai) than for recognition. Creating an app involves writing code, so a more capable model is recommended.
 
@@ -80,14 +81,15 @@ Only on macOS. Shows whether Snippai may use each of the two permissions, and le
 
 ## Content privacy
 
-Your capture or source text is sent to the AI provider you choose to produce a result, and to write a caption when **AI caption** is on in [Frame](#frame). With **Hide private info before sending** on, private information in a capture is covered first. [Apps that work on your computer](/guide/recognition-modes#without-a-model) and [screen recordings](/guide/capture#screen-recording) send nothing. Usage statistics do not include captures, source text or results. These areas are also masked in error-reporting session replay.
+Your capture or source text is sent to the AI provider you choose to produce a result, and to write a caption when **AI caption** is on in [Frame](#frame). With **Hide private info before sending** on, private information in a capture is covered first. [Apps that work on your computer](/guide/recognition-modes#without-a-model) and [screen recordings](/guide/capture#screen-recording) send nothing. An app you install has to [ask you](/guide/recognition-modes#permissions) before it connects to the internet. To look for new versions of apps, Snippai downloads the list of the whole market and sends nothing about you or the apps you have. Usage statistics do not include captures, source text or results. These areas are also masked in error-reporting session replay.
 
 ## Advanced
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
 | **Simultaneous recognitions** | The maximum number of captures recognized at the same time (1–5) | 2 |
-| **Allow other agents to capture the screen** | Turns on the [MCP server](/guide/capture#share-a-region-with-an-mcp-client) for AI agents on this computer. The clients you add can capture the whole screen without asking you | Off |
+| **Allow other agents to capture the screen** | Turns on the [MCP server](/guide/capture#share-a-region-with-an-mcp-client) for AI agents on this computer. The clients you add can capture the whole screen without asking you, and run the [apps you made available](/guide/recognition-modes#when-an-app-is-done) to them | Off |
+| **Developer mode** | For people who [write apps](/guide/develop-apps#try-it-while-you-write-it): load an app from a folder, have it reload when its files change, and see its log | Off |
 
 ## About
 

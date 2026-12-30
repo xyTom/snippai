@@ -50,7 +50,7 @@ onBeforeUnmount(stop)
 </script>
 
 <template>
-  <section class="one t-dark">
+  <section id="one" class="one t-dark">
     <div class="sn-wrap grid">
       <div class="copy">
         <h2 class="sn-h2"><Say :text="t.one.title" /></h2>

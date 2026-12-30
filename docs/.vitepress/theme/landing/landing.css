@@ -110,6 +110,10 @@ html:has(.sn) {
 .sn .t-dark :is(a, button, [tabindex]):focus-visible {
   outline-color: #7fb4f0;
 }
+/* Whole sections, which only take the focus when the page goes to them. */
+.sn [tabindex='-1']:focus-visible {
+  outline: none;
+}
 
 /* The rounding of the app, where the browser can draw it; plain rounding elsewhere. */
 .sn-sq {

@@ -81,6 +81,14 @@ export default defineConfig({
               ]
             },
             {
+              text: 'For Developers',
+              items: [
+                { text: 'Develop an App', link: '/guide/develop-apps' },
+                { text: 'Manifest', link: '/guide/app-manifest' },
+                { text: 'window.snippai', link: '/guide/app-api' }
+              ]
+            },
+            {
               text: 'Help',
               items: [{ text: 'FAQ & Troubleshooting', link: '/guide/faq' }]
             }
@@ -116,6 +124,14 @@ export default defineConfig({
                 { text: '新建自己的应用', link: '/zh/guide/make-apps' },
                 { text: '设置', link: '/zh/guide/settings' },
                 { text: '账户与登录', link: '/zh/guide/account' }
+              ]
+            },
+            {
+              text: '开发者',
+              items: [
+                { text: '开发应用', link: '/zh/guide/develop-apps' },
+                { text: '清单', link: '/zh/guide/app-manifest' },
+                { text: 'window.snippai', link: '/zh/guide/app-api' }
               ]
             },
             {

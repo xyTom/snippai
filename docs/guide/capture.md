@@ -112,17 +112,18 @@ To turn it into a GIF, click **Convert to GIF**. The GIF is saved next to the re
 
 - The microphone can be recorded, but not the sound your computer plays.
 - Private information is not covered in recordings. Check the video before you share it.
-- Recordings are not sent to AI and are not kept in your [records](#records).
+- Recordings are not sent anywhere by themselves and are not kept in your [records](#records). An [app](/guide/recognition-modes) can only read a recording you use it on.
 - **macOS**: the system asks for permission when you use the microphone.
 - **Linux (X11)**: when the area fills the whole screen, the control bar is visible in the video.
 - **Linux (Wayland)**: recording is not supported, and the toolbar does not show the button.
 
 ## Share a region with an MCP client
 
-With **Allow other agents to capture the screen** on in [**Settings → Advanced**](/guide/settings#advanced), the clients you add there can use Snippai. Each client has its own token. A client can do two things:
+With **Allow other agents to capture the screen** on in [**Settings → Advanced**](/guide/settings#advanced), the clients you add there can use Snippai. Each client has its own token. A client can:
 
 - **Capture the whole screen under the pointer** (`capture_screen`), or have it recognized by your selected model (`recognize`). It can do this **at any time and without asking you**; a notification with the client’s name appears each time. Add only clients you trust.
 - **Ask you to select an area** (`capture_region`), as described below. You decide what is shared.
+- **Run the apps you made available**: on the page of an [app](/guide/recognition-modes#when-an-app-is-done) that supports it, turn on **Available to other AI tools**. The client sends the content or names a record; it cannot name a file on your computer. The result goes back to the client.
 
 When a connected MCP client calls `capture_region`, a small panel shows the client name you assigned in Settings. Nothing has been captured yet. Switch to your target app, choose its display in the panel, then click **Select an area for…**. If the panel shows a temporary shortcut (⌘/Ctrl + Alt + Shift + 9), it works without leaving the target app. With **Auto**, the shortcut uses the display under the pointer at the time you press it; the button uses the panel’s display. An explicit display selection overrides both. Ordinary screenshot shortcuts never share a screenshot with the client.
 
@@ -204,7 +205,7 @@ The frame is placed around the picture and covers none of it. Recognition, recor
 
 ## Other ways to add an image
 
-- **Drag and drop** — drop an image file (PNG, JPG, GIF, or WebP) anywhere on the Snippai window. Drop several at once and they are recognized one after another in the background and the results go to your [records](#records). You can pause, cancel, or retry failed ones; this needs **Keep records**.
+- **Drag and drop** — drop an image file (PNG, JPG, GIF, or WebP) anywhere on the Snippai window. Drop several at once and they are recognized one after another in the background and the results go to your [records](#records). You can pause, cancel, or retry failed ones; this needs **Keep records**. For videos and other files, you choose an [app](/guide/recognition-modes#start-an-app).
 - **Paste** — copy an image, then press **Ctrl/⌘ + V** in the Snippai window.
 - **Open with Snippai** — open an image file with Snippai from your file manager.
 
@@ -225,10 +226,10 @@ By default, every capture is copied to the clipboard as soon as you take it, so 
 
 Snippai can keep captures, the texts you process, and their results on your device. The **Records** page in the main window has the list on the left, and the capture or text you select with its result next to it. You can search, ask follow-up questions, switch apps, copy, or delete.
 
-Below the title, narrow the list down to one app or to a time, such as today or the last 7 days. A record keeps the latest result of every app you run on it, shows the icons of these apps, and is listed under each of them. Right-click a record to copy its result, its screenshot or its original text, or to delete it. You can **undo** a deletion for 8 seconds; after that, the record and its image are removed from your device.
+Below the title, narrow the list down to one app or to a time, such as today or the last 7 days. A record keeps the latest result of every app you run on it, shows the icons of these apps, and is listed under each of them. Right-click a record to copy its result, its screenshot or its original text, to use an app on it, or to delete it. You can **undo** a deletion for 8 seconds; after that, the record and its image are removed from your device. To delete several records or use an app on them, click **Select several** or hold **Ctrl/⌘** and click them.
 
 - Records are **off by default**. Turn on **Keep records** in **Settings → General**, or click **Keep records** on the **Records** page.
-- Records are stored **only on your device**. They are never uploaded.
+- Records are stored **only on your device** and are not uploaded. An [app you install](/guide/recognition-modes#permissions) can only read them all if you allow it.
 - Up to 2000 are kept; the oldest are removed first.
 - A text is kept once it has a result. Searching the records also finds the original text.
 - Captures that were never recognized are marked **Not recognized**. Recognize them one by one, or click **Recognize all**.
