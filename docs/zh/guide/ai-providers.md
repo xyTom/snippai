@@ -5,7 +5,6 @@ Snippai 使用 AI 模型识别截图和文字。打开**设置 → 模型**，�
 - [登录 ChatGPT 或 OpenRouter](#登录账号即可使用)，无需 API 密钥。
 - [添加 API 密钥](#添加-api-密钥)，支持 OpenAI、Claude、Gemini 等提供商。
 - 使用 Ollama 或 LM Studio [在本机运行模型](#在本机运行模型)。
-- [启用 Snippai 的免费模型](#snippai-免费模型)，用量有限。
 
 可以连接多个提供商。最近连接的会成为当前使用的模型。
 
@@ -46,12 +45,6 @@ Gemini 提供免费层级。使用免费层级时，你发送的内容可能会�
 1. 安装并启动 [Ollama](https://ollama.com/download) 或 [LM Studio](https://lmstudio.ai)，然后下载能识别图片的模型。使用 LM Studio 时，还需要启动其本地服务器。
 2. 在 Snippai 的**用 API 密钥添加**下选择 **Ollama** 或 **LM Studio**，无需填写密钥。
 3. 选择模型，然后点击**添加**。
-
-## Snippai 免费模型
-
-模型提供商列表中的 **Snippai** 是免费模型，用量有限。它不需要账号或密钥，打开开关即可使用。
-
-该模型默认关闭。它在早期版本中名为**自动**，并且始终启用；从早期版本更新后，它会变为关闭状态。
 
 ## 选择模型
 

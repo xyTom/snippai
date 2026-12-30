@@ -28,6 +28,8 @@ export const TOOLS = [
   ['rectangle', 'ellipse'], ['arrow', 'line'], ['brush', 'highlighter'], ['text'], ['counter'], ['mosaic', 'spotlight']
 ] as const
 export type Tool = (typeof TOOLS)[number][number]
+/** The rest of the toolbar: what else can be done with a capture. */
+export type Extra = 'qr' | 'long' | 'record' | 'pin' | 'save' | 'more' | 'recognize'
 
 export type SnipId = 'menu' | 'formula' | 'code' | 'table' | 'geometry' | 'error' | 'headline'
 
@@ -74,6 +76,12 @@ export interface Content {
     save: string
     more: string
     recognize: string
+    /** What each of these does, and whether this page can show it. */
+    about: Record<Extra, string>
+    demo: string
+    noDemo: string
+    try: string
+    back: string
     /** What the text tool writes. */
     note: string
     hide: string
@@ -336,6 +344,19 @@ export const en: Content = {
     save: 'Save',
     more: 'More',
     recognize: 'Recognize',
+    about: {
+      qr: 'Reads QR codes, even offline.',
+      long: 'Stitches a scrolling page into one image.',
+      record: 'Records the area. A short clip can become a GIF.',
+      pin: 'Keeps the capture above your other windows.',
+      save: 'Saves the capture as an image.',
+      more: 'Redo, Capture only and Edit are in here.',
+      recognize: 'Turns the capture into a result you can use.'
+    },
+    demo: 'Live demo further down.',
+    noDemo: 'No live demo. Try it in the app.',
+    try: 'Try it',
+    back: 'Back to the toolbar',
     note: 'I ordered one',
     hide: 'Hide private info',
     hidden: '{n} hidden. Check for anything missed.',
@@ -776,6 +797,19 @@ export const zh: Content = {
     save: '保存',
     more: '更多',
     recognize: '识别',
+    about: {
+      qr: '识别截图里的二维码，不联网也能用',
+      long: '滚动页面，自动拼成一张长图',
+      record: '录下选中的区域，还能转成 GIF',
+      pin: '让截图一直浮在其他窗口前面',
+      save: '把截图保存为图片文件',
+      more: '重做、仅截图和编辑都在这里',
+      recognize: '认出截到的内容，直接给出能用的结果'
+    },
+    demo: '下方有在线演示，可以动手试',
+    noDemo: '没有在线演示，下载后就能体验',
+    try: '去试试',
+    back: '回到截图工具',
     note: '我只买了一盏',
     hide: '自动打码',
     hidden: '已遮住 {n} 处，请检查有无遗漏',

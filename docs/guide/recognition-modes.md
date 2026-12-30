@@ -24,6 +24,7 @@ Up to four apps are shown above a result. Click **All apps** next to them to:
 | **Color** | ✓ | | Extracts the main colors. Click a swatch to copy it |
 | **Calendar** | ✓ | ✓ | Extracts the time, location and reminder. Review them, then add the event to your calendar |
 | **Rewrite** | | ✓ | Makes text clearer and more natural while keeping its meaning |
+| **Interactive view** | ✓ | ✓ | Turns figures you want to try out into a view with sliders, inputs and charts, such as a loan or a quote |
 | **QR Code** | ✓ | | Reads QR codes and barcodes, opens links and copies Wi-Fi passwords. [Works on your computer](#without-a-model) |
 | **GIF** | | | Turns a [screen recording](/guide/capture#screen-recording) into a GIF. [Works on your computer](#without-a-model) |
 
@@ -36,6 +37,19 @@ These apps can work on your computer. They need no model and upload nothing, and
 - **Text** — works on your computer when no model is connected. To always use it this way, open **Text** on the **Apps** page and set **Recognize text with** to **On this computer (no AI)**. It reads Chinese, English, Japanese and most languages written in the Latin alphabet, such as Spanish, French and German. For Korean, Russian, Arabic and others, use an AI model.
 - **QR Code** — click its button in the capture toolbar.
 - **GIF** — click **Convert to GIF** when a recording is finished.
+
+## Start an app
+
+Besides the tabs above a result, you can start an app in these ways:
+
+- **Drop files on it**: drag images, videos or other files onto the app on the **Apps** page or in the sidebar. If you drop files elsewhere in the main window, images are recognized, and for other files you choose an app.
+- **From Records**: right-click a record and choose an app. To use one on several records, click **Select several**, then **Use an app…**.
+- **With its button**: apps can add buttons to the capture toolbar, to results, and to finished recordings.
+- **With a shortcut**: assign one on the page of the app. If there is nothing to work on yet, Snippai lets you capture or choose a file first.
+
+When you use an app on several captures, their results are put together, such as one link per line. They are not kept in Records.
+
+If you close an app while it is working, it continues in the background for up to 10 minutes. **Running** in the sidebar lists these apps and lets you stop them.
 
 ## Use a result
 
@@ -52,7 +66,50 @@ Open the **Apps** page in the main window:
 - Use the switches to turn apps on or off. Apps that are turned off are not selected automatically and do not appear above results.
 - Open an app to change its name, when to use it, its instructions, and whether it supports captures, text or both. You can also assign a **shortcut**. Built-in apps can be restored to their defaults at any time.
 - Pin frequently used apps to the sidebar.
-- [Create an app](/guide/make-apps), or install one from a `.snapp` file.
+- [Create an app](/guide/make-apps), install one from a `.snapp` file, or get one from the [app market](#app-market).
+
+## App market
+
+The market has apps made by others. Open it with **App market** on the **Apps** page. Before you install an app, you see what it does, every permission it can ask for, and where to read its code. Each app is reviewed before it is listed.
+
+Snippai looks for new versions a few times a day. It installs one by itself if the version asks for no new permissions and the app is not open. Otherwise the page of the app shows what is new, and you decide. You can turn this off with **Update apps automatically** in [Settings](/guide/settings#general).
+
+An update never gets more than you allowed before. An app that only saved files in a folder, for example, cannot read the other files there until you choose the folder again.
+
+If an app turns out to be harmful, it is withdrawn from the market. Snippai looks for that every few hours while it is online, stops running the app, and says why on its page. Copies you installed from a file are not affected.
+
+## When an app is done
+
+Open an app on the **Apps** page to choose what happens after it has run:
+
+- **When done**: show the result, copy it, paste it into the window you came from, or save it as a file. Text is never pasted into a terminal, only copied.
+- **Run after every capture** and **Run after every recording**, each with its own switch: the app runs in the background, and the result is added to the record. If it can send your captures out, the page says where.
+- **Available to other AI tools**: AI tools connected to Snippai [through MCP](/guide/capture#share-a-region-with-an-mcp-client) can run the app.
+
+These switches are off until you turn them on, and only appear for apps that support them. As nobody may be there to ask, Snippai asks for all permissions when you turn them on.
+
+## Flows
+
+A flow runs several apps in a row, such as adding a frame, uploading the image and copying the link. Click **New flow** on the **Apps** page and add the steps. Each step works on what the one before it made, and only the last one copies, pastes or saves.
+
+Start a flow with its button on the capture toolbar, with a shortcut, or from **All apps**. When an app in it shows its own page, the flow waits until you click **Next**.
+
+## Permissions
+
+An app sees what you use it on and nothing else. For the following, it has to ask you first:
+
+- **Connect to the internet**, for each address it names
+- **Use your AI model**
+- **Read all your records**, or **change and delete** them
+- **Capture the screen** without you choosing an area
+
+You are asked once; an address you typed in the settings of the app counts as allowed. On the page of the app, you can see how much it has used and change your answers at any time. You can also set a **monthly AI limit** and turn off its notifications.
+
+- An app that connects to the internet only starts when you click it, unless you turned on that it runs by itself. AI can suggest it, but does not start it.
+- Before an app opens a web page at an address you have not allowed, you see the full address, as it can contain your content.
+- Before an app that can read by itself hands something to one that can connect to the internet, Snippai asks you.
+- With [**Hide private info before sending**](/guide/capture#hide-private-information) on, apps that use the internet get captures and text with private info covered. Recordings and other files can't be covered.
+- If an app deletes records, **Records** tells you, and you can restore them for 30 days.
 
 ## Answer language
 
@@ -63,5 +120,6 @@ Translate has a separate target language, which you choose above the result. Rew
 ## Related pages
 
 - [Make your own app](/guide/make-apps)
+- [Develop an app](/guide/develop-apps)
 - [Connect a model](/guide/ai-providers)
 - [Captures and text](/guide/capture)

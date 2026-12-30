@@ -17,7 +17,7 @@ The first time you open Snippai, or the first time after updating from a version
 1. **Permission** (macOS only) — why Snippai needs the Screen Recording permission, and where to turn it on. macOS asks for your password or Touch ID only after you click **Open System Settings**.
 2. **Capture** — try the shortcut on a set of samples. This needs no model and no connection.
 3. **Selected text** — try translating a message and replacing it in place.
-4. **AI account** — connect your ChatGPT plan or another provider, or use the free Snippai model.
+4. **AI account** — connect your ChatGPT plan or another provider.
 
 You can skip any step, and return to the ones you left out from the last page. If you quit in the middle, the guide continues where you stopped. To see it again, click **Settings → About → View again**.
 
@@ -27,7 +27,6 @@ If you skipped that step in the guide, open Snippai, click **Connect a model** a
 
 - **Continue with ChatGPT** to use your ChatGPT plan, or connect **OpenRouter**.
 - A provider under **Add with an API key**, such as OpenAI, Claude or Gemini. Paste your key and click **Add**.
-- **Snippai**, a free model with limited usage. Turn it on with its switch; no account or key is needed.
 
 See [Connect a Model](/guide/ai-providers) for all the options.
 

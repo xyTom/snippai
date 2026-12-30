@@ -5,7 +5,6 @@ Snippai uses an AI model to recognize captures and text. Open **Settings → Mod
 - [Sign in with ChatGPT or OpenRouter](#sign-in-to-use). You don't need an API key.
 - [Add an API key](#add-an-api-key) from OpenAI, Claude, Gemini or another provider.
 - [Run a model on your computer](#run-a-model-on-your-computer) with Ollama or LM Studio.
-- [Turn on Snippai's free model](#the-free-snippai-model), which has limited usage.
 
 You can connect as many as you like. The one you connected last becomes the model in use.
 
@@ -46,12 +45,6 @@ Under **Advanced**, you can change the name shown in Snippai, the base URL of a 
 1. Install and start [Ollama](https://ollama.com/download) or [LM Studio](https://lmstudio.ai), and download a model that can read images. In LM Studio, also start its local server.
 2. In Snippai, choose **Ollama** or **LM Studio** under **Add with an API key**. You don't need a key.
 3. Select the model and click **Add**.
-
-## The free Snippai model
-
-**Snippai** in the list of model providers is a free model with limited usage. It needs no account or key: use its switch to turn it on.
-
-It is off until you turn it on. In earlier versions it was called **Auto** and always on; updating from one of them turns it off.
 
 ## Choose a model
 

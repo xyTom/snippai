@@ -6,6 +6,7 @@ import './landing.css'
 import PinnedNote from './parts/PinnedNote.vue'
 import SiteFooter from './parts/SiteFooter.vue'
 import SiteNav from './parts/SiteNav.vue'
+import WayBack from './parts/WayBack.vue'
 import HeroDesk from './sections/HeroDesk.vue'
 import InPlace from './sections/InPlace.vue'
 import LongShot from './sections/LongShot.vue'
@@ -40,5 +41,6 @@ const t = computed(() => (lang.value.startsWith('zh') ? zh : en))
     </main>
     <SiteFooter :t="t" />
     <PinnedNote :t="t" />
+    <WayBack :t="t" />
   </div>
 </template>

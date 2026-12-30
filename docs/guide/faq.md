@@ -42,13 +42,13 @@ Snippai uses its own overlay by default. On macOS, turn off **Settings → Gener
 
 ### “No model connected”
 
-Snippai has no AI model to work with yet. Click **Connect a model** on the card or at the bottom of the sidebar, then sign in with ChatGPT or OpenRouter, add an API key, or turn on the free **Snippai** model. See [Connect a Model](/guide/ai-providers).
+Snippai has no AI model to work with yet. Click **Connect a model** on the card or at the bottom of the sidebar, then sign in with ChatGPT or OpenRouter, add an API key, or run a model on your computer. See [Connect a Model](/guide/ai-providers).
 
 If you do not want to use AI, choose **Don’t use AI** on the card. Captures are then only copied to the clipboard, and you are not asked to connect a model again. Apps such as **Text** and **QR Code** still [work on your computer](/guide/recognition-modes#without-a-model). To change it back, see **Settings → General → When you confirm a capture**.
 
-### Where is the Auto model?
+### Where is the free Snippai model?
 
-It is now called **Snippai** and is one of the providers in **Settings → Models**, turned off after the update. We recommend [connecting a model of your own](/guide/ai-providers); to keep using this one, turn on its switch. Automatic *app* selection works as before.
+The free model, called **Auto** in earlier versions, is no longer available. [Connect a model](/guide/ai-providers) of your own instead. Your records are kept, and Snippai still picks the *app* that suits a capture. Apps such as **Text** and **QR Code** also [work without a model](/guide/recognition-modes#without-a-model).
 
 ### Can I sign in with my Claude or Google account?
 
@@ -72,7 +72,7 @@ The AI service rejected the request from your region (HTTP 403). Connect a provi
 
 ### “The model is not configured”
 
-The free **Snippai** model is only available in official releases, not in a build you compiled yourself. Connect another model in **Settings → Models**, or use an official release from the [downloads page](https://github.com/xyTom/snippai/releases/latest).
+The provider or the model in use is no longer in your settings. Check it in **Settings → Models**, or choose another model.
 
 ### The result is wrong or unreadable
 

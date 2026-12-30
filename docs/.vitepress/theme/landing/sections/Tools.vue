@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { withBase } from 'vitepress'
-import { TOOLS, type Content, type Tool } from '../content'
-import { clamp, easeInOut, reducedMotion, tween, useInView, wait } from '../use'
+import { TOOLS, type Content, type Extra, type Tool } from '../content'
+import { trip } from '../trip'
+import { clamp, easeInOut, RELEASES, reducedMotion, travel, tween, useInView, wait } from '../use'
 import FocusCorners from '../parts/FocusCorners.vue'
 import Icon from '../parts/Icon.vue'
+import type { IconName } from '../icons'
 import OrderPage from '../materials/OrderPage.vue'
 import Say from '../parts/Say.vue'
 
@@ -33,6 +34,7 @@ const YELLOW = '#ffb02e'
 const stage = ref<HTMLElement | null>(null)
 const capture = ref<HTMLElement | null>(null)
 const field = ref<HTMLInputElement[] | null>(null)
+const tell = ref<HTMLElement | null>(null)
 const inView = useInView(stage, { threshold: 0.45 })
 const size = reactive({ w: 780, h: 420 })
 const marks = ref<Mark[]>([])
@@ -43,8 +45,10 @@ const group = computed(() => TOOLS.findIndex((tools) => (tools as readonly Tool[
 watch(tool, (which) => {
   if (which) shown[group.value] = which
 }, { flush: 'sync' })
-/** What the page has a section or a guide for. */
-const guide = computed(() => withBase(`${props.t.lang === 'en' ? '' : '/zh'}/guide/capture`))
+/** What this toolbar only tells about, and the section that shows it. */
+const EXTRAS: Extra[][] = [['qr', 'long', 'record'], ['pin', 'save', 'more']]
+const DEMOS: Partial<Record<Extra, string>> = { long: 'long', record: 'record', pin: 'pin', recognize: 'one' }
+const asked = ref<Extra | null>(null)
 /** What the page did when asked to hide private details. */
 const hidden = ref(0)
 const writing = ref<Mark | null>(null)
@@ -158,6 +162,25 @@ async function autoplay() {
 function takeOver() {
   touched = true
   run++
+  asked.value = null
+}
+
+/** Says what it is, and leaves it to the visitor to go and see. */
+async function ask(which: Extra) {
+  const again = asked.value === which
+  takeOver()
+  tool.value = null
+  if (again) return
+  asked.value = which
+  await nextTick()
+  // The toolbar can be at the very bottom of the window.
+  tell.value?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' })
+}
+
+async function go(section: string) {
+  trip.to = null
+  trip.from = stage.value!.getBoundingClientRect().top
+  if (await travel(section)) trip.to = section
 }
 
 function pick(which: Tool) {
@@ -318,7 +341,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div ref="stage" class="stage">
+    <div id="tools" ref="stage" class="stage">
       <svg class="wall" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <rect width="1600" height="760" fill="#f0688f" />
         <rect width="1600" height="230" fill="#a565f2" />
@@ -404,17 +427,28 @@ onBeforeUnmount(() => {
               <Icon name="undo" />
             </button>
             <i />
-            <a class="sn-sq" href="#see" :aria-label="t.tools.qr" :title="t.tools.qr"><Icon name="qr" /></a>
-            <a class="sn-sq" href="#long" :aria-label="t.tools.long" :title="t.tools.long"><Icon name="long" /></a>
-            <a class="sn-sq" href="#record" :aria-label="t.tools.record" :title="t.tools.record"><Icon name="record" /></a>
-            <i />
-            <a class="sn-sq" href="#pin" :aria-label="t.tools.pin" :title="t.tools.pin"><Icon name="pin" /></a>
-            <a class="sn-sq" :href="guide" :aria-label="t.tools.save" :title="t.tools.save"><Icon name="download" /></a>
-            <a class="sn-sq" :href="guide" :aria-label="t.tools.more" :title="t.tools.more"><Icon name="more" /></a>
+            <template v-for="(names, n) in EXTRAS" :key="n">
+              <i v-if="n" />
+              <button
+                v-for="name in names"
+                :key="name"
+                type="button"
+                class="sn-sq"
+                :aria-expanded="asked === name"
+                aria-controls="sn-about"
+                :aria-label="t.tools[name]"
+                :title="t.tools[name]"
+                @click="ask(name)"
+              >
+                <Icon :name="name === 'save' ? 'download' : (name as IconName)" />
+              </button>
+            </template>
             <button type="button" class="sn-sq" :disabled="!marks.length" :aria-label="t.tools.clear" :title="t.tools.clear" @click="clear">
               <Icon name="close" />
             </button>
-            <a class="ok sn-sq" href="#see">{{ t.tools.recognize }} <span aria-hidden="true">↵</span></a>
+            <button type="button" class="ok sn-sq" :aria-expanded="asked === 'recognize'" aria-controls="sn-about" @click="ask('recognize')">
+              {{ t.tools.recognize }} <span aria-hidden="true">↵</span>
+            </button>
           </div>
           <!-- The other tools behind the button, and what else the one in use can do. -->
           <div class="pop sn-sq" :class="{ on: options.length > 1 }" :inert="options.length < 2">
@@ -439,7 +473,20 @@ onBeforeUnmount(() => {
               <span aria-live="polite">{{ hidden === 3 ? t.tools.hidden.replace('{n}', '3') : '' }}</span>
             </template>
           </div>
-          <p class="hint" :class="{ on: options.length < 2 }">
+          <!-- What the page cannot do on this capture: where it can be seen instead. -->
+          <div id="sn-about" class="about" role="status">
+            <Transition name="tell">
+              <div v-if="asked" ref="tell" class="tell sn-sq">
+                <p>
+                  <strong>{{ t.tools.about[asked] }}</strong>
+                  <span>{{ DEMOS[asked] ? t.tools.demo : t.tools.noDemo }}</span>
+                </p>
+                <button v-if="DEMOS[asked]" type="button" class="go sn-sq" @click="go(DEMOS[asked]!)">{{ t.tools.try }}<Icon name="down" /></button>
+                <a v-else class="go sn-sq" :href="RELEASES"><Icon name="download" />{{ t.hero.download }}</a>
+              </div>
+            </Transition>
+          </div>
+          <p class="hint" :class="{ on: options.length < 2 && !asked }">
             <span class="mouse">{{ t.tools.hint }}</span>
             <span class="touch">{{ t.tools.hintTouch }}</span>
           </p>
@@ -559,7 +606,8 @@ onBeforeUnmount(() => {
   padding: 7px 8px 7px 9px;
   border-radius: 21px;
 }
-.bar :is(button, a) {
+.bar button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
@@ -572,9 +620,6 @@ onBeforeUnmount(() => {
     color 180ms,
     opacity 180ms;
 }
-.bar button {
-  position: relative;
-}
 /* There is more behind it. */
 .bar .more {
   position: absolute;
@@ -585,7 +630,7 @@ onBeforeUnmount(() => {
   fill: currentColor;
   opacity: 0.62;
 }
-.bar :is(button, a):hover {
+.bar button:hover {
   background: var(--hover);
 }
 .bar button:disabled {
@@ -593,8 +638,8 @@ onBeforeUnmount(() => {
   cursor: default;
   background: none;
 }
-.bar [aria-pressed='true'],
-.bar [aria-pressed='true']:hover {
+.bar :is([aria-pressed='true'], [aria-expanded='true']),
+.bar :is([aria-pressed='true'], [aria-expanded='true']):hover {
   background: var(--signal-soft);
   color: #0b1830;
 }
@@ -609,7 +654,8 @@ onBeforeUnmount(() => {
   margin: 0 5px;
   background: var(--line2);
 }
-.bar .ok {
+.bar .ok,
+.bar .ok[aria-expanded] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -622,8 +668,9 @@ onBeforeUnmount(() => {
   font-size: 13.5px;
   font-weight: 600;
 }
-.bar .ok:hover {
+.bar .ok[aria-expanded]:hover {
   background: var(--primary-fill);
+  color: #fff;
   filter: var(--primary-hover);
 }
 .ok span {
@@ -682,6 +729,70 @@ onBeforeUnmount(() => {
 .pop span:not(:empty) {
   padding: 0 12px 0 6px;
   color: var(--ink2);
+}
+/* In the place of the options, over the wall below them where it needs more room. */
+.about {
+  position: absolute;
+  top: 0;
+  grid-row: 2;
+  width: max-content;
+  max-width: 100%;
+}
+.tell {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  scroll-margin-bottom: 16px;
+  padding: 9px 10px 9px 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.tell p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.tell :is(strong, span) {
+  display: block;
+}
+.tell strong {
+  font-weight: 600;
+}
+.tell span {
+  color: var(--ink2);
+}
+.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 13px;
+  background: var(--sunken);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 180ms;
+}
+.go:hover {
+  background: var(--hover);
+}
+.go svg {
+  width: 15px;
+  height: 15px;
+}
+.tell-enter-active,
+.tell-leave-active {
+  transition:
+    opacity 180ms,
+    transform 260ms var(--ease-out);
+}
+.tell-enter-from,
+.tell-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
 }
 .hint {
   position: absolute;
@@ -752,7 +863,7 @@ onBeforeUnmount(() => {
     gap: 28px;
   }
   .stage {
-    padding-inline: 14px;
+    padding: 64px 14px 60px;
     border-radius: 28px;
   }
   .bar {
@@ -764,6 +875,13 @@ onBeforeUnmount(() => {
   .bar i {
     display: none;
   }
+  .tell {
+    gap: 14px;
+    padding-left: 16px;
+  }
+  a.go svg {
+    display: none;
+  }
   .pop {
     max-width: 330px;
     flex-wrap: wrap;
@@ -773,7 +891,9 @@ onBeforeUnmount(() => {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pop {
+  .pop,
+  .tell-enter-active,
+  .tell-leave-active {
     transition: none;
   }
 }

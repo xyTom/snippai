@@ -1,4 +1,5 @@
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { trip } from './trip'
 
 export const REPO = 'https://github.com/xyTom/snippai'
 export const RELEASES = `${REPO}/releases/latest`
@@ -12,19 +13,19 @@ export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2)
 export const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Whether `el` is on screen. Starts false, also while rendering on the server. */
+/** Whether `el` is on screen, and not just passing by. Starts false, also while rendering on the server. */
 export function useInView(el: Ref<HTMLElement | null>, options: IntersectionObserverInit = {}) {
-  const inView = ref(false)
+  const seen = ref(false)
   let observer: IntersectionObserver | undefined
   onMounted(() => {
     if (!el.value) return
     observer = new IntersectionObserver((entries) => {
-      inView.value = entries[entries.length - 1].isIntersecting
+      seen.value = entries[entries.length - 1].isIntersecting
     }, options)
     observer.observe(el.value)
   })
   onBeforeUnmount(() => observer?.disconnect())
-  return inView
+  return computed(() => seen.value && !trip.on)
 }
 
 /** Runs `update` once per frame at most while the page scrolls or resizes. */
@@ -54,13 +55,62 @@ export function tween(ms: number, step: (t: number) => void, alive: () => boolea
     const start = performance.now()
     const tick = (now: number) => {
       if (!alive()) return resolve()
-      const t = clamp((now - start) / ms, 0, 1)
+      const t = ms ? clamp((now - start) / ms, 0, 1) : 1
       step(t)
       if (t < 1) requestAnimationFrame(tick)
       else resolve()
     }
     requestAnimationFrame(tick)
   })
+}
+
+const NAV = 58
+
+/** Where the page has to be scrolled to for `el` to be looked at. */
+function lookAt(el: HTMLElement) {
+  const rect = el.getBoundingClientRect()
+  // The window itself is its picture. Not a fraction short of it, or the menu stays in it.
+  if (el.dataset.nav === 'hide') return Math.ceil(window.scrollY + rect.top)
+  const { paddingTop, paddingBottom } = getComputedStyle(el)
+  const height = rect.height - parseFloat(paddingTop) - parseFloat(paddingBottom)
+  // In the middle, or from its top where it does not fit, clear of the way back.
+  const above = Math.max(64, (window.innerHeight - NAV - height) / 2)
+  return window.scrollY + rect.top + parseFloat(paddingTop) - NAV - above
+}
+
+/**
+ * Scrolls to the element called `id`, at a speed that can be followed, and
+ * takes the keyboard along. The visitor can stop it at any time. Resolves to
+ * whether it got there. `top` is where in the window to put it, if that matters.
+ */
+export async function travel(id: string, top?: number) {
+  const el = document.getElementById(id)
+  if (!el || trip.on) return false
+  trip.on = true
+  let stopped = false
+  const stop = () => (stopped = true)
+  const STOPS = ['wheel', 'pointerdown', 'keydown'] as const
+  STOPS.forEach((name) => window.addEventListener(name, stop, { passive: true }))
+
+  const from = window.scrollY
+  // Measured again on the way: what is above it can still change its height.
+  const to = () => (top === undefined ? lookAt(el) : window.scrollY + el.getBoundingClientRect().top - top)
+  await tween(
+    reducedMotion() ? 0 : Math.min(700 + Math.abs(to() - from) * 0.1, 1600),
+    (t) => window.scrollTo({ top: from + (to() - from) * easeInOut(t), behavior: 'instant' }),
+    // Left for another page, there is nowhere to go.
+    () => !(stopped ||= !el.isConnected)
+  )
+  STOPS.forEach((name) => window.removeEventListener(name, stop))
+  if (!stopped) {
+    el.tabIndex = -1
+    el.focus({ preventScroll: true })
+  }
+  // Until what is on screen here is known, and no longer what passed by.
+  await new Promise(requestAnimationFrame)
+  await new Promise(requestAnimationFrame)
+  trip.on = false
+  return !stopped
 }
 
 /** ⌘ on Apple systems, Ctrl elsewhere. Rendered as ⌘ on the server. */
